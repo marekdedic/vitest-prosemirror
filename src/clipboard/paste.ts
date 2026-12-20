@@ -24,6 +24,7 @@ const dispatchShift = (view: EditorView, type: "keydown" | "keyup"): void => {
       code: identity.code,
       composed: true,
       key: identity.key,
+      // eslint-disable-next-line @typescript-eslint/no-deprecated -- Dispatching including deprecated properties for compatibility with legacy code.
       keyCode: identity.keyCode,
       location: identity.location,
       shiftKey: true,
