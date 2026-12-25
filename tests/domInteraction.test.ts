@@ -175,6 +175,28 @@ describe("click()", () => {
     expect(clicked).toBe(true);
   });
 
+  // A listener throwing inside dispatchEvent surfaces as an unhandled error, which fails the run.
+  test("works in a non-editable editor", () => {
+    let clicked = false;
+    const testEditor = renderProseMirror(makeDoc(), {
+      editorProps: {
+        editable: () => false,
+        handleDOMEvents: {
+          click: (): boolean => {
+            clicked = true;
+            return false;
+          },
+        },
+        nodeViews,
+      },
+    });
+    const { selection } = testEditor.state;
+
+    expect(testEditor.click("div.todo > span")).toBe(false);
+    expect(clicked).toBe(true);
+    expect(testEditor.state.selection.eq(selection)).toBe(true);
+  });
+
   test("clicking a detached element hits the getPos() === undefined guard", () => {
     const testEditor = renderProseMirror(makeDoc(), {
       editorProps: { nodeViews },

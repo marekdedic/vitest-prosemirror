@@ -8,6 +8,7 @@ import type { ProseMirrorEditor } from "./ProseMirrorEditor";
 import { type Clipboard, copy } from "./clipboard/copy";
 import { paste, type PasteInput } from "./clipboard/paste";
 import { click, element, elements } from "./domInteraction";
+import { mockElementFromPoint } from "./mockElementFromPoint";
 import { mockRangeRects } from "./mockRangeRects";
 import {
   installProseMirrorCSS,
@@ -77,6 +78,7 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
     });
 
     installProseMirrorCSS();
+    mockElementFromPoint();
     mockRangeRects();
 
     this.view = new EditorView(this.mountPoint, {
@@ -163,7 +165,7 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
 /**
  * Mount a ProseMirror `EditorView` on a jsdom node and return a
  * {@link ProseMirrorEditor} handle for driving it. Installs the mocks the
- * tester relies on (range rects) and registers the editor
+ * tester relies on (range rects, `elementFromPoint`) and registers the editor
  * for automatic cleanup after each test unless `autoCleanup: false` is passed.
  */
 export const renderProseMirror = (
