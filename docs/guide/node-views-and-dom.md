@@ -121,7 +121,9 @@ transaction dispatches, and the assertion reads the resulting document — the s
 sequence that happens when a user clicks in the browser.
 
 You can assert on `handleDOMEvents` the same way: configure a `click` handler in
-the tester options, click an element, and check the handler ran.
+the tester options, click an element, and check the handler ran. As in the browser,
+ProseMirror (since `prosemirror-view` 1.45.0) skips `handleDOMEvents.click` when a
+node view's own listener has already called `preventDefault()`.
 
 ::: tip Node views from a plugin
 The `nodeViews` option is the direct way in, but node views are also just an
