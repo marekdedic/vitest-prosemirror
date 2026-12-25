@@ -169,7 +169,8 @@ describe("click()", () => {
       },
     });
 
-    testEditor.click('input[type="checkbox"]');
+    // Not the checkbox: ProseMirror skips handleDOMEvents once a node view has prevented the default.
+    testEditor.click("div.todo > span");
 
     expect(clicked).toBe(true);
   });
