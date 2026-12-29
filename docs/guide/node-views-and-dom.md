@@ -78,16 +78,59 @@ editor.command((state, dispatch) => {
 editor.click(box); // the element is detached; the guard should make this a no-op
 ```
 
-::: warning `click` and `handleClick`
-`click` **throws** if the editor configures any of `handleClick`,
-`handleClickOn`, `handleDoubleClick*` or `handleTripleClick*`. Those props run
-only after ProseMirror resolves the click to a document position, and a headless
-DOM has no layout — `posAtCoords` is always `null`, so ProseMirror's `mousedown` handler
-bails before reaching them. A click routed through them would be a silent no-op,
-so the tester refuses rather than let you write a test that passes for the wrong
-reason. Put the behaviour on the node view's own element (as below) and click
-that instead.
+`dblClick` and `tripleClick` take the same targets as `click`. On an element,
+`dblClick` dispatches two `click` events and a `dblclick` event, and `tripleClick`
+another `click` event after that. If a handler re-renders the element, a selector
+matches the new one for the following events.
+
+::: warning Clicking an element and `handleClick`
+Clicking an element, once or more, **throws** if the editor configures any of `handleClick`,
+`handleClickOn`, `handleDoubleClick*` or `handleTripleClick*`. ProseMirror runs
+those props only after finding the clicked document position, which it can't do
+without a layout. To reach them, click at a document position instead.
 :::
+
+## Clicking at a document position
+
+To click on the content of the document, pass the position of what to click. It
+is a number or the name of a `prosemirror-test-builder` tag:
+
+```ts
+const editor = renderProseMirror(doc(p("Hello ", a("<link>world"))), {
+  editorProps: { handleClick },
+});
+
+editor.click({ at: "link" }); // clicks the "w"
+editor.dblClick({ at: "link" }); // double-clicks it, selecting the word
+```
+
+This dispatches the same events as a real click, so ProseMirror moves the
+selection and runs `handleClick`, `handleClickOn` and their double and
+triple-click variants.
+
+`at` clicks on whatever *starts* at the position:
+
+| At the position | What is clicked |
+| --------------- | --------------- |
+| A character | The character, placing the cursor before it |
+| An atom, such as an image or a horizontal rule | The node, selecting it if it is selectable |
+| A textblock, such as a paragraph | The empty space after its text, placing the cursor at its end |
+
+Anything else throws: the end of a node, where nothing starts, and nodes
+containing other blocks, such as a blockquote.
+
+::: tip
+The position before a paragraph and the one before its first character are
+different: in `doc(p("abc"))`, `{ at: 0 }` clicks after the text and `{ at: 1 }`
+clicks the "a".
+:::
+
+If a handler changes the document, the remaining events of the click hit whatever
+is at the position then, like a mouse that stays in place.
+
+The return value is whether the last event was prevented, as for an element. In
+an editable editor, it doesn't tell you whether `handleClick` handled the click, as
+ProseMirror runs it on `mouseup`.
 
 ## A worked node-view test
 

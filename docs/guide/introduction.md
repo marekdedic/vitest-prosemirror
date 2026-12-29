@@ -53,8 +53,8 @@ test("typing inserts text at the caret", () => {
   [`parseHTML`](/guide/testing-parse-rules) helper covers testing `parseDOM`
   rules without a view.
 - **Not a browser.** A headless DOM has no layout, so anything that depends on
-  real geometry — vertical caret motion, word-wise cursor movement,
-  coordinate-based click handlers — cannot be reproduced. Where that matters, the
+  real geometry — vertical caret motion, word-wise cursor movement —
+  cannot be reproduced. Where that matters, the
   tester throws a clear error rather than quietly doing the wrong thing.
 
 ## Coming from jest-prosemirror?
