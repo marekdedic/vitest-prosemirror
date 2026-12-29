@@ -134,8 +134,10 @@ ProseMirror runs it on `mouseup`.
 
 ## Focus
 
-An editor isn't focused when it's rendered. If your UI depends on the focus, such as
-a popover that only shows in a focused editor, call `focus()` first. `hasFocus` tells
+An editor isn't focused when it's rendered. `type()`, `paste()`, `copy()`, `cut()`,
+`dragTo()` and `drop()` focus it first, as a user would, and so does clicking at a
+document position. If your UI depends on the focus without any of these, such as a
+popover that shows for a selection in a focused editor, call `focus()`. `hasFocus` tells
 you whether the editor has the focus, for example after closing the popover:
 
 ```ts
@@ -153,6 +155,11 @@ expect(editor.hasFocus).toBe(true);
 `hasFocus` is only `true` when the editor itself has the focus. While an input in a
 node view has it, `hasFocus` is `false`; compare `document.activeElement` with the
 input instead.
+
+In a browser, keyboard input and clipboard events would go to that input, so `type()`,
+`paste()`, `copy()` and `cut()` throw while an element inside the editor has the focus.
+To act on the document, call `blur()` on the element first. `dragTo()` and `drop()`
+don't throw, as they are mouse actions; they move the focus to the editor.
 
 To take the focus away from the editor, focus another element, or call `blur()` on
 `document.activeElement`.

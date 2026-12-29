@@ -109,13 +109,21 @@ describe("typing in a focused editor", () => {
     expect(editor.doc).toEqualProseMirrorNode(doc(p("helloabc")));
   });
 
-  test("leaves the DOM selection alone when the editor isn't focused", () => {
+  test("leaves the DOM selection alone when a handler moves the focus away", () => {
     const outside = document.createElement("p");
+    outside.tabIndex = 0;
     outside.textContent = "outside";
     document.body.append(outside);
-    document.getSelection()?.collapse(outside.firstChild, 3);
 
-    const editor = renderProseMirror(doc(p("hello")));
+    const editor = renderProseMirror(doc(p("hello")), {
+      editorProps: {
+        handleKeyDown: () => {
+          outside.focus();
+          document.getSelection()?.collapse(outside.firstChild, 3);
+          return false;
+        },
+      },
+    });
     editor.setSelection("end");
     editor.type("abc");
 
