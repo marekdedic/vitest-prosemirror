@@ -3,6 +3,8 @@ import type { Command, EditorState } from "prosemirror-state";
 
 import type { Clipboard } from "./clipboard/copy";
 import type { PasteInput } from "./clipboard/paste";
+import type { DragOptions } from "./dragAndDrop/dragTo";
+import type { DropContent } from "./dragAndDrop/drop";
 import type { TesterSelection } from "./selection";
 
 /**
@@ -22,6 +24,10 @@ export interface ProseMirrorEditor {
 
   /** The current document (`state.doc`). */
   readonly doc: ProseMirrorNode;
+  /** Drag the selection or an element in the editor to a document position. */
+  dragTo(at: number | string, options?: DragOptions): void;
+  /** Drop content from outside the editor at a document position. */
+  drop(content: DropContent, at: number | string): void;
   /** The single element matching the selector. */
   element(selector: string): HTMLElement;
   /** Every element matching the selector. */

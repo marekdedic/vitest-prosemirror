@@ -19,7 +19,11 @@ export type TesterSelection =
 const tagsOf = (doc: ProseMirrorNode): Record<string, number> =>
   (doc as unknown as { tag?: Record<string, number> }).tag ?? {};
 
-const resolvePos = (doc: ProseMirrorNode, value: number | string): number => {
+export const resolvePos = (
+  doc: ProseMirrorNode,
+  value: number | string,
+  caller: string,
+): number => {
   if (typeof value === "number") {
     return value;
   }
@@ -31,7 +35,7 @@ const resolvePos = (doc: ProseMirrorNode, value: number | string): number => {
 
   const available = Object.keys(tags);
   throw new Error(
-    `setSelection: no tag named "${value}" in the document. ${
+    `${caller}: no tag named "${value}" in the document. ${
       available.length > 0
         ? `Available tags: ${available.map((tag) => `"${tag}"`).join(", ")}.`
         : "The document has no tags."
@@ -57,8 +61,8 @@ export const resolveSelection = (
     "head" in selection
   ) {
     return TextSelection.between(
-      doc.resolve(resolvePos(doc, selection.anchor)),
-      doc.resolve(resolvePos(doc, selection.head)),
+      doc.resolve(resolvePos(doc, selection.anchor, "setSelection")),
+      doc.resolve(resolvePos(doc, selection.head, "setSelection")),
     );
   }
 
@@ -94,5 +98,7 @@ export const resolveSelection = (
     );
   }
 
-  return TextSelection.near(doc.resolve(resolvePos(doc, selection)));
+  return TextSelection.near(
+    doc.resolve(resolvePos(doc, selection, "setSelection")),
+  );
 };

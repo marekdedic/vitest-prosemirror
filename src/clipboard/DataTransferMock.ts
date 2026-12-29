@@ -54,10 +54,6 @@ export class DataTransferMock implements DataTransfer {
     this.store.set(normalizeType(format), data);
   }
 
-  // eslint-disable-next-line @typescript-eslint/class-methods-use-this -- Mocking another method
-  public setDragImage(): void {
-    throw new Error(
-      "setDragImage is not supported: vitest-prosemirror models clipboard paste/copy, not drag-and-drop.",
-    );
-  }
+  // eslint-disable-next-line @typescript-eslint/class-methods-use-this, @typescript-eslint/no-empty-function -- Mocking another method, there is nothing to draw the image on
+  public setDragImage(): void {}
 }

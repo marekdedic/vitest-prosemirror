@@ -8,6 +8,8 @@ import type { ProseMirrorEditor } from "./ProseMirrorEditor";
 import { type Clipboard, copy } from "./clipboard/copy";
 import { paste, type PasteInput } from "./clipboard/paste";
 import { click, element, elements } from "./domInteraction";
+import { type DragOptions, dragTo } from "./dragAndDrop/dragTo";
+import { drop, type DropContent } from "./dragAndDrop/drop";
 import { mockElementFromPoint } from "./mockElementFromPoint";
 import { mockRangeRects } from "./mockRangeRects";
 import {
@@ -124,6 +126,16 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
     if (liveEditors.size === 0) {
       uninstallProseMirrorCSS();
     }
+  }
+
+  public dragTo(at: number | string, options: DragOptions = {}): void {
+    this.assertAlive();
+    dragTo(this.view, at, options);
+  }
+
+  public drop(content: DropContent, at: number | string): void {
+    this.assertAlive();
+    drop(this.view, content, at);
   }
 
   public element(selector: string): HTMLElement {

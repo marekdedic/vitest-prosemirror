@@ -13,5 +13,6 @@ export const em = built.em;
 export const heading = built.heading;
 export const hr = built.horizontal_rule;
 export const img = built.image;
+export const link = built.link;
 export const p = built.paragraph;
 export const strong = built.strong;
