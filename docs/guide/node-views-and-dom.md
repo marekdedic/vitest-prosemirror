@@ -132,6 +132,31 @@ The return value is whether the last event was prevented, as for an element. In
 an editable editor, it doesn't tell you whether `handleClick` handled the click, as
 ProseMirror runs it on `mouseup`.
 
+## Focus
+
+An editor isn't focused when it's rendered. If your UI depends on the focus, such as
+a popover that only shows in a focused editor, call `focus()` first. `hasFocus` tells
+you whether the editor has the focus, for example after closing the popover:
+
+```ts
+editor.focus();
+editor.setSelection("link");
+
+const input = document.querySelector<HTMLInputElement>(".link-popover input");
+input?.focus();
+expect(editor.hasFocus).toBe(false);
+
+input?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+expect(editor.hasFocus).toBe(true);
+```
+
+`hasFocus` is only `true` when the editor itself has the focus. While an input in a
+node view has it, `hasFocus` is `false`; compare `document.activeElement` with the
+input instead.
+
+To take the focus away from the editor, focus another element, or call `blur()` on
+`document.activeElement`.
+
 ## A worked node-view test
 
 Here's the whole loop against a todo-item node view whose checkbox toggles a

@@ -37,6 +37,10 @@ export interface ProseMirrorEditor {
   element(selector: string): HTMLElement;
   /** Every element matching the selector. */
   elements(selector: string): Array<HTMLElement>;
+  /** Focus the editor, keeping its selection. Does nothing in a read-only editor. */
+  focus(): void;
+  /** Whether the editor itself has the focus, as opposed to e.g. an input in a node view. */
+  readonly hasFocus: boolean;
   /** The rendered `innerHTML` of the editor DOM. */
   readonly html: string;
   /** Paste content through the DOM paste path. */
