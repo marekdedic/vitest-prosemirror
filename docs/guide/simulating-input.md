@@ -80,8 +80,8 @@ instead.
 
 ### What a key actually does
 
-This is the part worth understanding, because it explains both why `{Enter}`
-works in one test and throws in another.
+This is the part worth understanding, because it explains why `{Enter}` splits a
+paragraph in one test and does nothing in another.
 
 Every key's `keydown` fires **through your plugins and keymaps first**. If a
 handler takes it — a keymap binding, an input rule, ProseMirror's own key
@@ -104,11 +104,13 @@ so one press moves past an entire emoji, a base character plus its combining
 marks, or a ZWJ sequence, just as a real caret does.
 
 So `{Enter}` only splits a paragraph if a keymap binds `Enter` (for example
-`baseKeymap`). With no such binding there is nothing native for the tester to do,
-and rather than silently type the word "Enter" into your document, it throws
-`Cannot simulate the "Enter" key`.
+`baseKeymap`). With no such binding, ProseMirror itself stops the browser from
+acting on the key in an editable editor, so nothing happens. The same goes for
+`Escape`.
 
-The same throw guards keys a headless DOM genuinely can't reproduce, because they
+Any other named key throws if neither your plugins nor ProseMirror handle it, e.g.
+`Cannot simulate the "ArrowUp" key`, rather than silently type its name into your
+document. This includes keys a headless DOM genuinely can't reproduce, because they
 depend on layout it doesn't have:
 
 - **Vertical motion** (`ArrowUp` / `ArrowDown`) picks its target from the caret's
@@ -157,7 +159,7 @@ handlesKey(editor, { key: "Z", keyCode: 90, ctrlKey: true, shiftKey: true });
 ```
 
 ::: warning Don't check `defaultPrevented` instead
-ProseMirror prevents the default of some keys itself when no plugin handles them:
+In an editable editor, ProseMirror prevents the default of some keys itself:
 always for `Enter`, `Escape` and `Mod-b`, `Mod-i`, `Mod-y` and `Mod-z`, and in some
 positions for `Backspace`, `Delete` and the arrow keys. A test dispatching a
 `keydown` and checking `event.defaultPrevented` can therefore pass without your
