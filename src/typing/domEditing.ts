@@ -10,6 +10,10 @@ export const backward = -1;
 export const forward = 1;
 
 export function deleteText(view: EditorView, direction: -1 | 1): void {
+  if (!view.editable) {
+    return;
+  }
+
   const { selection } = view.state;
   const from =
     selection.empty && direction === backward
@@ -37,6 +41,7 @@ export function deleteText(view: EditorView, direction: -1 | 1): void {
   }
 
   target.data = target.data.slice(0, fromOffset) + target.data.slice(toOffset);
+  placeDOMCaret(view, target, fromOffset);
   flushDOMChanges(view);
 }
 
@@ -73,6 +78,10 @@ export function moveCaret(
 // Edits the DOM the way a browser would and flushes the resulting mutation, so that
 // ProseMirror's DOM observer picks the change up through its real input path.
 export function typeCharacter(view: EditorView, character: string): void {
+  if (!view.editable) {
+    return;
+  }
+
   if (!view.state.selection.empty) {
     deleteText(view, backward);
   }
@@ -86,6 +95,7 @@ export function typeCharacter(view: EditorView, character: string): void {
     const { offset, target } = point;
     target.data =
       target.data.slice(0, offset) + character + target.data.slice(offset);
+    placeDOMCaret(view, target, offset + character.length);
     flushDOMChanges(view);
     return;
   }
@@ -97,6 +107,7 @@ export function typeCharacter(view: EditorView, character: string): void {
   // .item() is null past the end of the list, where the character is simply appended.
   const nextSibling = node.childNodes.item(domOffset) as Node | null;
   node.insertBefore(textNode, nextSibling);
+  placeDOMCaret(view, textNode, character.length);
   flushDOMChanges(view);
 }
 
@@ -136,6 +147,19 @@ function graphemeStep(
     direction,
   );
   return boundary === null ? pos + direction : nodeStart + boundary;
+}
+
+// Writing to a text node doesn't move the caret after the edit, as a browser would when
+// typing. ProseMirror reads the DOM selection back only while the editor is focused;
+// otherwise, the selection may belong to something else on the page.
+function placeDOMCaret(
+  view: EditorView,
+  node: CharacterData,
+  offset: number,
+): void {
+  if (view.hasFocus()) {
+    document.getSelection()?.collapse(node, offset);
+  }
 }
 
 function throwRTL(direction: -1 | 1): never {
