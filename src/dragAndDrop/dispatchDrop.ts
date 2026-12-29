@@ -3,7 +3,7 @@ import type { EditorView } from "prosemirror-view";
 import type { DataTransferMock } from "../clipboard/DataTransferMock";
 
 import { elementAt } from "../domPosition";
-import { withPosAtCoords } from "../withPosAtCoords";
+import { positionAt, withPosAtCoords } from "../withPosAtCoords";
 import { createDragEvent } from "./createDragEvent";
 
 export const dispatchDrop = (
@@ -12,7 +12,12 @@ export const dispatchDrop = (
   data: DataTransferMock,
   copy: boolean,
 ): void => {
-  withPosAtCoords(view, at, () => {
-    elementAt(view, at).dispatchEvent(createDragEvent("drop", data, copy));
-  });
+  const position = positionAt(view, at);
+  withPosAtCoords(
+    view,
+    () => position,
+    () => {
+      elementAt(view, at).dispatchEvent(createDragEvent("drop", data, copy));
+    },
+  );
 };

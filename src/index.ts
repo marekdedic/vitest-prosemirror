@@ -1,3 +1,4 @@
+export type { ClickPosition, ClickTarget } from "./click";
 export type { Clipboard } from "./clipboard/copy";
 export type { TransferContent } from "./clipboard/createDataTransfer";
 export type { PasteContent, PasteInput } from "./clipboard/paste";

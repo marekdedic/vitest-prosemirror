@@ -97,7 +97,7 @@ on.
 | `.jumpTo(pos)` / `.jumpTo(a, b)`     | `editor.setSelection(pos)` / `editor.setSelection({ anchor, head })` |
 | `.command(cmd)`                      | `editor.command(cmd)`                                     |
 | `.paste(content)`                    | `editor.paste(content)`                                   |
-| `.fire({ event: "click", … })`       | `editor.click(target)`                                    |
+| `.fire({ event: "click", … })`       | `editor.click(target)` or `editor.click({ at })`          |
 | `.overwrite(doc)`                    | call `renderProseMirror` again                            |
 | `.callback((c) => c.state…)`         | read `editor.state` / `editor.doc` directly               |
 | `doc`, `p` from `jest-prosemirror`   | `doc`, `p` from `prosemirror-test-builder`                |

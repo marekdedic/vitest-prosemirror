@@ -168,17 +168,44 @@ interface TransferContent {
 }
 ```
 
-#### `click(target: Element | string): boolean`
+#### `click(target: ClickTarget): boolean`
 
-Dispatches a real bubbling `MouseEvent` at `target` (a CSS selector or a captured
-`Element`), returning whether the default was prevented. Reaches node views' own
-listeners and `handleDOMEvents`.
+Clicks `target`, returning whether the `click` event was prevented.
+
+```ts
+type ClickTarget = ClickPosition | Element | string;
+
+interface ClickPosition {
+  at: number | string; // a position, or the name of a tag in the document
+}
+```
+
+With a CSS selector or a captured `Element`, it dispatches a real bubbling `click`
+event at the element, reaching node views' own listeners and `handleDOMEvents`.
+
+With a `ClickPosition`, it clicks whatever starts at a document position: a
+character, an atom or a textblock. It dispatches all events of a real click, moving
+the selection and running `handleClick*`, `handleDoubleClick*` and
+`handleTripleClick*`. See
+[Clicking at a document position](/guide/node-views-and-dom#clicking-at-a-document-position).
 
 ::: warning
-`click` throws if any `handleClick*` / `handleDoubleClick*` / `handleTripleClick*`
-prop is configured: a headless DOM has no layout, so `posAtCoords` is always null and
-ProseMirror's `mousedown` handler bails before those props run.
+Clicking an element throws if any `handleClick*` / `handleDoubleClick*` /
+`handleTripleClick*` prop is configured, as ProseMirror can't find the clicked
+position without a layout. Use a `ClickPosition` instead.
 :::
+
+#### `dblClick(target: ClickTarget): boolean`
+
+Double-clicks `target`, which can be anything `click` accepts, dispatching the
+events of two clicks followed by `dblclick`. Returns whether the `dblclick` event
+was prevented.
+
+#### `tripleClick(target: ClickTarget): boolean`
+
+Triple-clicks `target`, which can be anything `click` accepts, dispatching the
+events of a double click followed by those of a third click. Returns whether the
+last `click` event was prevented.
 
 #### `element(selector: string): HTMLElement`
 

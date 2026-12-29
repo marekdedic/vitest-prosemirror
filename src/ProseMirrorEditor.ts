@@ -1,6 +1,7 @@
 import type { Node as ProseMirrorNode } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
 
+import type { ClickTarget } from "./click";
 import type { Clipboard } from "./clipboard/copy";
 import type { PasteInput } from "./clipboard/paste";
 import type { DragOptions } from "./dragAndDrop/dragTo";
@@ -13,12 +14,14 @@ import type { TesterSelection } from "./selection";
  * ProseMirror input path.
  */
 export interface ProseMirrorEditor {
-  /** Dispatch a click at the target selector or captured element. */
-  click(target: Element | string): boolean;
+  /** Click the target selector, captured element or whatever starts at a document position. */
+  click(target: ClickTarget): boolean;
   /** Run a ProseMirror command against the current state. */
   command(command: Command): boolean;
   /** Serialise the current selection the way the copy handler would. */
   copy(): Clipboard;
+  /** Double-click a target, as for `click`. */
+  dblClick(target: ClickTarget): boolean;
   /** Tear down the editor, its DOM node and the global mocks. */
   destroy(): void;
 
@@ -42,6 +45,8 @@ export interface ProseMirrorEditor {
   readonly state: EditorState;
   /** The rendered `textContent` of the editor DOM. */
   readonly text: string;
+  /** Triple-click a target, as for `click`. */
+  tripleClick(target: ClickTarget): boolean;
   /** Type key strings through the DOM input path. */
   type(text: string): void;
 }

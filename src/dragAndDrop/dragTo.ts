@@ -6,7 +6,7 @@ import { DataTransferMock } from "../clipboard/DataTransferMock";
 import { element } from "../domInteraction";
 import { elementAt, isElement } from "../domPosition";
 import { resolvePos } from "../selection";
-import { withPosAtCoords } from "../withPosAtCoords";
+import { positionAt, withPosAtCoords } from "../withPosAtCoords";
 import { createDragEvent } from "./createDragEvent";
 import { dispatchDrop } from "./dispatchDrop";
 
@@ -97,10 +97,17 @@ export const dragTo = (
   try {
     // A position inside the selection would make ProseMirror drag the selection
     // instead of the element.
-    const grabbedAt = dragged === undefined ? view.state.selection.from : null;
-    withPosAtCoords(view, grabbedAt, () => {
-      source.dispatchEvent(start);
-    });
+    const grabbedAt =
+      dragged === undefined
+        ? positionAt(view, view.state.selection.from)
+        : null;
+    withPosAtCoords(
+      view,
+      () => grabbedAt,
+      () => {
+        source.dispatchEvent(start);
+      },
+    );
 
     if (start.defaultPrevented) {
       return;

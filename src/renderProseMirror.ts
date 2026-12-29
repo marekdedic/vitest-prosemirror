@@ -5,9 +5,10 @@ import { type DirectEditorProps, EditorView } from "prosemirror-view";
 
 import type { ProseMirrorEditor } from "./ProseMirrorEditor";
 
+import { click, type ClickTarget } from "./click";
 import { type Clipboard, copy } from "./clipboard/copy";
 import { paste, type PasteInput } from "./clipboard/paste";
-import { click, element, elements } from "./domInteraction";
+import { element, elements } from "./domInteraction";
 import { type DragOptions, dragTo } from "./dragAndDrop/dragTo";
 import { drop, type DropContent } from "./dragAndDrop/drop";
 import { mockElementFromPoint } from "./mockElementFromPoint";
@@ -96,9 +97,9 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
     }
   }
 
-  public click(target: Element | string): boolean {
+  public click(target: ClickTarget): boolean {
     this.assertAlive();
-    return click(this.view, target);
+    return click(this.view, target, 1);
   }
 
   public command(command: Command): boolean {
@@ -113,6 +114,11 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
   public copy(): Clipboard {
     this.assertAlive();
     return copy(this.view);
+  }
+
+  public dblClick(target: ClickTarget): boolean {
+    this.assertAlive();
+    return click(this.view, target, 2);
   }
 
   public destroy(): void {
@@ -160,6 +166,11 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
     this.view.dispatch(
       this.view.state.tr.setSelection(resolveSelection(this.doc, selection)),
     );
+  }
+
+  public tripleClick(target: ClickTarget): boolean {
+    this.assertAlive();
+    return click(this.view, target, 3);
   }
 
   public type(text: string): void {
