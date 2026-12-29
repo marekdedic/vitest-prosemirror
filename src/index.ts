@@ -1,5 +1,8 @@
 export type { Clipboard } from "./clipboard/copy";
+export type { TransferContent } from "./clipboard/createDataTransfer";
 export type { PasteContent, PasteInput } from "./clipboard/paste";
+export type { DragOptions } from "./dragAndDrop/dragTo";
+export type { DropContent } from "./dragAndDrop/drop";
 export { parseHTML } from "./parseHTML";
 export type { ProseMirrorEditor } from "./ProseMirrorEditor";
 export { type Options, renderProseMirror } from "./renderProseMirror";

@@ -1,8 +1,8 @@
 # Simulating input
 
 Once a [tester is set up](/guide/writing-a-test), you drive it the way a user
-would: by typing, running the commands your keymap runs, and using the clipboard.
-This page covers all three.
+would: by typing, running the commands your keymap runs, using the clipboard, and
+dragging and dropping. This page covers all four.
 
 ## Typing
 
@@ -256,6 +256,56 @@ for asserting that copying and pasting a slice reproduces it:
 const clipboard = source.copy();
 target.paste(clipboard);
 ```
+
+## Drag and drop
+
+There are two methods, depending on where the drag starts: `dragTo` drags
+something within the editor, and `drop` drops content from outside it. Both go
+through ProseMirror's own drop handling, so `handleDrop` and `transformPasted`
+run.
+
+A headless DOM can't tell which position the pointer is over, so you say where the
+drop lands — as a position or a `prosemirror-test-builder` tag.
+
+### Dragging within the editor
+
+`dragTo` moves the selection to a position:
+
+```ts
+const editor = renderProseMirror(doc(p("<a>one<b> two<end>")));
+
+editor.setSelection({ anchor: "a", head: "b" });
+editor.dragTo("end");
+
+expect(editor.doc).toEqualProseMirrorNode(doc(p(" twoone")));
+```
+
+Pass `copy: true` to copy it instead, as if the user held the copy modifier. To
+drag a node that isn't selected, pass its element or a selector as `dragged`:
+
+```ts
+editor.dragTo("end", { copy: true });
+editor.dragTo("end", { dragged: "img" });
+```
+
+`dragged` always drags that element, even when it is inside the selection, where a
+browser would drag the whole selection.
+
+### Dropping from outside
+
+`drop` takes the same content as [`paste`](#pasting), except for `plainText`, and
+the position to drop it at:
+
+```ts
+editor.drop("just text", "end");
+editor.drop({ html: "<em>dropped</em>" }, "end");
+editor.drop({ files: [new File([bytes], "cat.png", { type: "image/png" })] }, "end");
+```
+
+::: info No drop cursor
+What the user sees while dragging, such as the drop cursor, depends on layout and
+is not simulated: no `dragenter` or `dragover` events are dispatched.
+:::
 
 ## Next steps
 

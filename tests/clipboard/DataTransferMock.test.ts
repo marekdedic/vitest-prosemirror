@@ -109,11 +109,11 @@ describe("DataTransferMock", () => {
     }).toThrow(DOMException);
   });
 
-  test("should throw from the drag-only setDragImage", () => {
+  test("should ignore setDragImage", () => {
     const data = new DataTransferMock();
 
     expect(() => {
       data.setDragImage();
-    }).toThrow(/drag-and-drop/u);
+    }).not.toThrow();
   });
 });

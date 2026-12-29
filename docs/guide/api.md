@@ -131,6 +131,43 @@ interface PasteContent {
 Serializes the current selection exactly as the real copy handler would,
 returning `{ html, text }`. Its result feeds straight back into `paste()`.
 
+#### `dragTo(at: number | string, options?: DragOptions): void`
+
+Drags the selection, or an element, within the editor and drops it at `at` — a
+position, or the name of a tag in the document. Dispatches real drag events,
+running ProseMirror's own drop handling (`handleDrop`, `transformPasted` and the
+drop transaction metadata). See
+[Drag and drop](/guide/simulating-input#drag-and-drop) for examples.
+
+```ts
+interface DragOptions {
+  copy?: boolean; // copy instead of moving
+  dragged?: Element | string; // the element to drag, or a selector for it; defaults to the selection
+}
+```
+
+Throws when there is nothing to drag, or when the `dragged` element isn't
+draggable or isn't in the editor. If a `dragstart` handler prevents the default,
+nothing is dropped, as in a browser.
+
+To drop content from outside the editor, use `drop`.
+
+#### `drop(content: DropContent, at: number | string): void`
+
+Drops content from outside the editor at `at`, running the same drop handling as
+`dragTo`. `DropContent` takes the same forms as `PasteInput`,
+except for `plainText`:
+
+```ts
+type DropContent = string | Node | TransferContent;
+
+interface TransferContent {
+  text?: string;
+  html?: string;
+  files?: File[];
+}
+```
+
 #### `click(target: Element | string): boolean`
 
 Dispatches a real bubbling `MouseEvent` at `target` (a CSS selector or a captured
