@@ -20,6 +20,8 @@ export interface ProseMirrorEditor {
   command(command: Command): boolean;
   /** Copy the current selection through the DOM copy path. */
   copy(): Clipboard;
+  /** Cut the current selection through the DOM cut path. */
+  cut(): Clipboard;
   /** Double-click a target, as for `click`. */
   dblClick(target: ClickTarget): boolean;
   /** Tear down the editor, its DOM node and the global mocks. */

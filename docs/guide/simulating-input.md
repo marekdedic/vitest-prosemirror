@@ -212,7 +212,7 @@ expect(editor.doc).toEqualProseMirrorNode(doc(p(strong("some text"))));
 
 ## Clipboard
 
-`paste` and `copy` go through the editor's real clipboard path, so app
+`paste`, `copy` and `cut` go through the editor's real clipboard path, so app
 `handlePaste` and `handleDOMEvents` handlers, `transformPasted*` hooks and the
 clipboard parsers and serializers all run.
 
@@ -262,6 +262,20 @@ empty. As in a browser, what your own `copy` handler writes only counts if it
 calls `event.preventDefault()`. If it returns `true` without that, or a node
 view's `stopEvent` stops the event, a browser would copy the rendered selection
 itself. That isn't simulated, so the result is empty then too.
+
+### Cutting
+
+`cut` dispatches a real `cut` event, which also deletes the selection. It returns
+the same as [`copy`](#copying), so cut content can be pasted back:
+
+```ts
+const clipboard = editor.cut();
+editor.paste(clipboard);
+```
+
+ProseMirror marks the transaction with the `uiEvent: "cut"` metadata, so plugins
+can tell a cut from a deletion. In a non-editable editor, nothing is cut and the
+result is empty.
 
 ## Drag and drop
 
