@@ -4,10 +4,11 @@ import { NodeSelection } from "prosemirror-state";
 
 import { DataTransferMock } from "../clipboard/DataTransferMock";
 import { element } from "../domInteraction";
+import { elementAt, isElement } from "../domPosition";
 import { resolvePos } from "../selection";
 import { withPosAtCoords } from "../withPosAtCoords";
 import { createDragEvent } from "./createDragEvent";
-import { dispatchDrop, elementAt, isElement } from "./dispatchDrop";
+import { dispatchDrop } from "./dispatchDrop";
 
 export interface DragOptions {
   copy?: boolean;
