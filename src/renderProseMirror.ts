@@ -43,6 +43,11 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
     return this.view.state.doc;
   }
 
+  public get hasFocus(): boolean {
+    this.assertAlive();
+    return this.view.hasFocus();
+  }
+
   public get html(): string {
     this.assertAlive();
     return this.view.dom.innerHTML;
@@ -159,6 +164,11 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
   public elements(selector: string): Array<HTMLElement> {
     this.assertAlive();
     return elements(this.view, selector);
+  }
+
+  public focus(): void {
+    this.assertAlive();
+    this.view.focus();
   }
 
   public paste(content: PasteInput): void {

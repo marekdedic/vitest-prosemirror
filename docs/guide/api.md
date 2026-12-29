@@ -69,6 +69,7 @@ desync ProseMirror's document view.
 | `doc`   | `Node`        | Convenience for `state.doc`.                                                 |
 | `html`  | `string`      | The rendered DOM (`view.dom.innerHTML`).                                     |
 | `text`  | `string`      | The rendered text content (`view.dom.textContent`).                         |
+| `hasFocus` | `boolean`  | Whether the editor itself has the focus. `false` while an input inside it does. |
 
 ### Methods
 
@@ -88,6 +89,11 @@ and which keys are supported.
 #### `setSelection(selection: TesterSelection): void`
 
 Sets the selection. See [selections](#selections) for the accepted forms.
+
+#### `focus(): void`
+
+Focuses the editor, keeping its selection. As in ProseMirror, it does nothing in a
+read-only editor. See [Focus](/guide/node-views-and-dom#focus).
 
 #### `command(command: Command): boolean`
 
