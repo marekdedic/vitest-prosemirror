@@ -128,8 +128,15 @@ interface PasteContent {
 
 #### `copy(): Clipboard`
 
-Serializes the current selection exactly as the real copy handler would,
-returning `{ html, text }`. Its result feeds straight back into `paste()`.
+Dispatches a real `copy` event through the DOM and returns what was written to
+the clipboard as `{ html, text }`, or empty strings if nothing was, such as with
+an empty selection. Its result feeds straight back into `paste()`. See
+[Copying](/guide/simulating-input#copying).
+
+#### `cut(): Clipboard`
+
+Dispatches a real `cut` event through the DOM, deleting the selection, and
+returns the same as `copy()`. The transaction has the `uiEvent: "cut"` metadata.
 
 #### `dragTo(at: number | string, options?: DragOptions): void`
 

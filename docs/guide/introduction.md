@@ -19,7 +19,7 @@ environment and drives it through the DOM:
   synthesises the DOM mutation a browser would make, which ProseMirror reads back
   through its own input path — so your keymaps, input rules and `handleTextInput`
   hooks fire.
-- `paste` and `copy` go through the real clipboard path (`handlePaste`,
+- `paste`, `copy` and `cut` go through the real clipboard path (`handlePaste`,
   `transformPasted*`, the clipboard serializers), not a shortcut that replaces
   the selection directly.
 - `click` dispatches a real bubbling event that reaches your node views' own

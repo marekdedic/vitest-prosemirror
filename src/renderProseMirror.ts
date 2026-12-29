@@ -6,7 +6,7 @@ import { type DirectEditorProps, EditorView } from "prosemirror-view";
 import type { ProseMirrorEditor } from "./ProseMirrorEditor";
 
 import { click, type ClickTarget } from "./click";
-import { type Clipboard, copy } from "./clipboard/copy";
+import { type Clipboard, copy, cut } from "./clipboard/copy";
 import { paste, type PasteInput } from "./clipboard/paste";
 import { element, elements } from "./domInteraction";
 import { type DragOptions, dragTo } from "./dragAndDrop/dragTo";
@@ -114,6 +114,11 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
   public copy(): Clipboard {
     this.assertAlive();
     return copy(this.view);
+  }
+
+  public cut(): Clipboard {
+    this.assertAlive();
+    return cut(this.view);
   }
 
   public dblClick(target: ClickTarget): boolean {
