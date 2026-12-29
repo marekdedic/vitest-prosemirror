@@ -12,6 +12,7 @@ import { type DragOptions, dragTo } from "./dragAndDrop/dragTo";
 import { drop, type DropContent } from "./dragAndDrop/drop";
 import { mockElementFromPoint } from "./mockElementFromPoint";
 import { mockRangeRects } from "./mockRangeRects";
+import { mockSelectionChange } from "./mockSelectionChange";
 import {
   installProseMirrorCSS,
   uninstallProseMirrorCSS,
@@ -82,6 +83,7 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
     installProseMirrorCSS();
     mockElementFromPoint();
     mockRangeRects();
+    mockSelectionChange();
 
     this.view = new EditorView(this.mountPoint, {
       state,
