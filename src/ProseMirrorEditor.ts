@@ -18,9 +18,9 @@ export interface ProseMirrorEditor {
   click(target: ClickTarget): boolean;
   /** Run a ProseMirror command against the current state. */
   command(command: Command): boolean;
-  /** Copy the current selection through the DOM copy path. */
+  /** Focus the editor and copy the current selection through the DOM copy path. */
   copy(): Clipboard;
-  /** Cut the current selection through the DOM cut path. */
+  /** Focus the editor and cut the current selection through the DOM cut path. */
   cut(): Clipboard;
   /** Double-click a target, as for `click`. */
   dblClick(target: ClickTarget): boolean;
@@ -29,9 +29,9 @@ export interface ProseMirrorEditor {
 
   /** The current document (`state.doc`). */
   readonly doc: ProseMirrorNode;
-  /** Drag the selection or an element in the editor to a document position. */
+  /** Focus the editor and drag the selection or an element in it to a document position. */
   dragTo(at: number | string, options?: DragOptions): void;
-  /** Drop content from outside the editor at a document position. */
+  /** Focus the editor and drop content from outside it at a document position. */
   drop(content: DropContent, at: number | string): void;
   /** The single element matching the selector. */
   element(selector: string): HTMLElement;
@@ -43,7 +43,7 @@ export interface ProseMirrorEditor {
   readonly hasFocus: boolean;
   /** The rendered `innerHTML` of the editor DOM. */
   readonly html: string;
-  /** Paste content through the DOM paste path. */
+  /** Focus the editor and paste content through the DOM paste path. */
   paste(content: PasteInput): void;
   /** Set the selection from a {@link TesterSelection}. */
   setSelection(selection: TesterSelection): void;
@@ -53,6 +53,6 @@ export interface ProseMirrorEditor {
   readonly text: string;
   /** Triple-click a target, as for `click`. */
   tripleClick(target: ClickTarget): boolean;
-  /** Type key strings through the DOM input path. */
+  /** Focus the editor and type key strings through the DOM input path. */
   type(text: string): void;
 }

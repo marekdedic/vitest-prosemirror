@@ -151,7 +151,7 @@ function graphemeStep(
 
 // Writing to a text node doesn't move the caret after the edit, as a browser would when
 // typing. ProseMirror reads the DOM selection back only while the editor is focused;
-// otherwise, the selection may belong to something else on the page.
+// if a handler moved the focus away, the selection may belong to something else.
 function placeDOMCaret(
   view: EditorView,
   node: CharacterData,

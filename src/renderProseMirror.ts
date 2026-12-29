@@ -11,6 +11,7 @@ import { paste, type PasteInput } from "./clipboard/paste";
 import { element, elements } from "./domInteraction";
 import { type DragOptions, dragTo } from "./dragAndDrop/dragTo";
 import { drop, type DropContent } from "./dragAndDrop/drop";
+import { focusForInput } from "./focusForInput";
 import { mockElementFromPoint } from "./mockElementFromPoint";
 import { mockRangeRects } from "./mockRangeRects";
 import { mockSelectionChange } from "./mockSelectionChange";
@@ -118,11 +119,13 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
 
   public copy(): Clipboard {
     this.assertAlive();
+    focusForInput(this.view, "copy");
     return copy(this.view);
   }
 
   public cut(): Clipboard {
     this.assertAlive();
+    focusForInput(this.view, "cut");
     return cut(this.view);
   }
 
@@ -148,11 +151,13 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
 
   public dragTo(at: number | string, options: DragOptions = {}): void {
     this.assertAlive();
+    this.view.focus();
     dragTo(this.view, at, options);
   }
 
   public drop(content: DropContent, at: number | string): void {
     this.assertAlive();
+    this.view.focus();
     drop(this.view, content, at);
   }
 
@@ -173,6 +178,7 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
 
   public paste(content: PasteInput): void {
     this.assertAlive();
+    focusForInput(this.view, "paste");
     paste(this.view, content);
   }
 
@@ -190,6 +196,7 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
 
   public type(text: string): void {
     this.assertAlive();
+    focusForInput(this.view, "type");
     type(this.view, text);
   }
 

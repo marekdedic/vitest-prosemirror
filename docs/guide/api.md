@@ -93,7 +93,9 @@ Sets the selection. See [selections](#selections) for the accepted forms.
 #### `focus(): void`
 
 Focuses the editor, keeping its selection. As in ProseMirror, it does nothing in a
-read-only editor. See [Focus](/guide/node-views-and-dom#focus).
+read-only editor. `type`, `paste`, `copy`, `cut`, `dragTo` and `drop` focus the editor
+themselves; the first four throw while an element inside the editor, such as an input
+in a node view, has the focus. See [Focus](/guide/node-views-and-dom#focus).
 
 #### `command(command: Command): boolean`
 
