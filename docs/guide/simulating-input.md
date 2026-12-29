@@ -213,8 +213,8 @@ expect(editor.doc).toEqualProseMirrorNode(doc(p(strong("some text"))));
 ## Clipboard
 
 `paste` and `copy` go through the editor's real clipboard path, so app
-`handlePaste` handlers, `transformPasted*` hooks and the clipboard parsers all
-run.
+`handlePaste` and `handleDOMEvents` handlers, `transformPasted*` hooks and the
+clipboard parsers and serializers all run.
 
 ### Pasting
 
@@ -241,8 +241,8 @@ editor.paste({ files: [new File([bytes], "cat.png", { type: "image/png" })] });
 
 ### Copying
 
-`copy` serializes the current selection exactly as the real copy handler would,
-returning `{ html, text }`:
+`copy` dispatches a real `copy` event and returns what was written to the
+clipboard as `{ html, text }`:
 
 ```ts
 editor.setSelection("all");
@@ -256,6 +256,12 @@ for asserting that copying and pasting a slice reproduces it:
 const clipboard = source.copy();
 target.paste(clipboard);
 ```
+
+Both are empty strings when nothing was written, such as when the selection is
+empty. As in a browser, what your own `copy` handler writes only counts if it
+calls `event.preventDefault()`. If it returns `true` without that, or a node
+view's `stopEvent` stops the event, a browser would copy the rendered selection
+itself. That isn't simulated, so the result is empty then too.
 
 ## Drag and drop
 
