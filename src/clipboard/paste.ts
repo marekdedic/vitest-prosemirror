@@ -1,16 +1,12 @@
+import type { Node as ProseMirrorNode } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
-
-import { Fragment, Node as ProseMirrorNode, Slice } from "prosemirror-model";
 
 import { keyIdentity } from "../typing/keyIdentity";
 import { ClipboardEventMock } from "./ClipboardEventMock";
-import { DataTransferMock } from "./DataTransferMock";
+import { createDataTransfer, type TransferContent } from "./createDataTransfer";
 
-export interface PasteContent {
-  files?: Array<File>;
-  html?: string;
+export interface PasteContent extends TransferContent {
   plainText?: boolean;
-  text?: string;
 }
 
 export type PasteInput = PasteContent | ProseMirrorNode | string;
@@ -32,38 +28,19 @@ const dispatchShift = (view: EditorView, type: "keydown" | "keyup"): void => {
   );
 };
 
-const normalize = (view: EditorView, content: PasteInput): PasteContent => {
-  if (typeof content === "string") {
-    return { text: content };
-  }
-  if (content instanceof ProseMirrorNode) {
-    const { dom, text } = view.serializeForClipboard(
-      new Slice(Fragment.from(content), 0, 0),
-    );
-    return { html: dom.innerHTML, text };
-  }
-  return content;
-};
-
 // Dispatches a real paste event through view.dom, exercising the full browser path.
 export const paste = (view: EditorView, content: PasteInput): void => {
-  const { files, html, plainText, text } = normalize(view, content);
+  const plainText =
+    typeof content === "object" && "plainText" in content && content.plainText;
+  const data = createDataTransfer(view, content);
 
-  const data = new DataTransferMock(files);
-  if (text !== undefined) {
-    data.setData("text/plain", text);
-  }
-  if (html !== undefined) {
-    data.setData("text/html", html);
-  }
-
-  if (plainText === true) {
+  if (plainText) {
     dispatchShift(view, "keydown");
   }
 
   view.dom.dispatchEvent(new ClipboardEventMock("paste", data));
 
-  if (plainText === true) {
+  if (plainText) {
     dispatchShift(view, "keyup");
   }
 };
