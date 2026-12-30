@@ -30,6 +30,15 @@ describe("type", () => {
     expect(testEditor.doc).toEqualProseMirrorNode(expectedDoc);
   });
 
+  test("should type a character outside the BMP and continue after it", () => {
+    const testEditor = renderProseMirror(doc(p("ab")));
+    testEditor.setSelection("end");
+
+    testEditor.type("😀!");
+
+    expect(testEditor.doc).toEqualProseMirrorNode(doc(p("ab😀!")));
+  });
+
   test("should insert text in the middle of an existing paragraph", () => {
     const initialDoc = doc(p("Hello<cursor>world"));
 

@@ -10,7 +10,7 @@ import {
 } from "./domEditing";
 import { tokenizeKeyboardInput } from "./keyboardInput";
 import { type KeyboardModifiers, parseKeyChord } from "./keyChord";
-import { keyIdentity } from "./keyIdentity";
+import { keyIdentity, singleCodePoint } from "./keyIdentity";
 
 type KeyAction =
   | { character: string; type: "type" }
@@ -198,7 +198,7 @@ function keyAction(
     }
   }
   // Multi-character tokens are key names; anything else is the character it produces.
-  if (key.length === 1) {
+  if (singleCodePoint(key) !== undefined) {
     if (suppressesCharacter(modifiers)) {
       return { type: "ignore" };
     }
