@@ -22,27 +22,7 @@ export function deleteText(view: EditorView, direction: -1 | 1): void {
   const to =
     selection.empty && direction === forward ? selection.to + 1 : selection.to;
 
-  // Asking for the DOM position on the left mirrors the browser, which puts the caret at
-  // the end of the preceding text node rather than the start of the following one.
-  const fromDOM = view.domAtPos(from, backward);
-  const target = characterDataAt(fromDOM.node, fromDOM.offset)?.target;
-  if (target === undefined) {
-    throw new Error(
-      "Cannot simulate deleting a range that is not inside a single text node",
-    );
-  }
-  const nodeStart = view.posAtDOM(target, 0);
-  const fromOffset = from - nodeStart;
-  const toOffset = to - nodeStart;
-  if (fromOffset < 0 || toOffset > target.data.length) {
-    throw new Error(
-      "Cannot simulate deleting a range that is not inside a single text node",
-    );
-  }
-
-  target.data = target.data.slice(0, fromOffset) + target.data.slice(toOffset);
-  placeDOMCaret(view, target, fromOffset);
-  flushDOMChanges(view);
+  replaceText(view, from, to, "");
 }
 
 export function moveCaret(
@@ -82,14 +62,13 @@ export function typeCharacter(view: EditorView, character: string): void {
     return;
   }
 
-  if (!view.state.selection.empty) {
-    deleteText(view, backward);
+  const { selection } = view.state;
+  if (!selection.empty) {
+    replaceText(view, selection.from, selection.to, character);
+    return;
   }
 
-  const { node, offset: domOffset } = view.domAtPos(
-    view.state.selection.from,
-    backward,
-  );
+  const { node, offset: domOffset } = view.domAtPos(selection.from, backward);
   const point = characterDataAt(node, domOffset);
   if (point !== null) {
     const { offset, target } = point;
@@ -160,6 +139,38 @@ function placeDOMCaret(
   if (view.hasFocus()) {
     document.getSelection()?.collapse(node, offset);
   }
+}
+
+// A single DOM edit and flush, so that ProseMirror sees one change. Deleting the range first
+// would hide it from handleTextInput.
+function replaceText(
+  view: EditorView,
+  from: number,
+  to: number,
+  text: string,
+): void {
+  // Asking for the DOM position on the left mirrors the browser, which puts the caret at
+  // the end of the preceding text node rather than the start of the following one.
+  const fromDOM = view.domAtPos(from, backward);
+  const target = characterDataAt(fromDOM.node, fromDOM.offset)?.target;
+  if (target === undefined) {
+    throw new Error(
+      "Cannot simulate deleting a range that is not inside a single text node",
+    );
+  }
+  const nodeStart = view.posAtDOM(target, 0);
+  const fromOffset = from - nodeStart;
+  const toOffset = to - nodeStart;
+  if (fromOffset < 0 || toOffset > target.data.length) {
+    throw new Error(
+      "Cannot simulate deleting a range that is not inside a single text node",
+    );
+  }
+
+  target.data =
+    target.data.slice(0, fromOffset) + text + target.data.slice(toOffset);
+  placeDOMCaret(view, target, fromOffset + text.length);
+  flushDOMChanges(view);
 }
 
 function throwRTL(direction: -1 | 1): never {
