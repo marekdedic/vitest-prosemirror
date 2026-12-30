@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { renderProseMirror } from "../../src/index";
-import { doc, p } from "../builders";
+import { blockquote, doc, hr, p } from "../builders";
 
 describe("selection extension", () => {
   test("should extend the selection forward from a caret", () => {
@@ -56,6 +56,58 @@ describe("selection extension", () => {
     testEditor.type("{Shift-ArrowRight}{Shift-ArrowRight}x");
 
     expect(testEditor.doc).toEqualProseMirrorNode(doc(p("xllo")));
+  });
+
+  test("should extend the selection forward into the next paragraph", () => {
+    const testEditor = renderProseMirror(doc(p("ab<a>"), p("<b>cd")));
+
+    testEditor.setSelection("a");
+    testEditor.type("{Shift-ArrowRight}");
+
+    expect(testEditor).toHaveSelection({ anchor: "a", head: "b" });
+  });
+
+  test("should extend the selection backward into the previous paragraph", () => {
+    const testEditor = renderProseMirror(doc(p("ab<a>"), p("<b>cd")));
+
+    testEditor.setSelection("b");
+    testEditor.type("{Shift-ArrowLeft}");
+
+    expect(testEditor).toHaveSelection({ anchor: "b", head: "a" });
+  });
+
+  test("should shrink the selection back across a paragraph boundary", () => {
+    const testEditor = renderProseMirror(doc(p("<a>ab<b>"), p("<c>cd")));
+
+    testEditor.setSelection({ anchor: "a", head: "c" });
+    testEditor.type("{Shift-ArrowLeft}");
+
+    expect(testEditor).toHaveSelection({ anchor: "a", head: "b" });
+  });
+
+  test("should extend the selection over a leaf block into a nested paragraph", () => {
+    const testEditor = renderProseMirror(
+      doc(p("ab<a>"), hr(), blockquote(p("<b>cd"))),
+    );
+
+    testEditor.setSelection("a");
+    testEditor.type("{Shift-ArrowRight}");
+
+    expect(testEditor).toHaveSelection({ anchor: "a", head: "b" });
+  });
+
+  test("should not extend the selection past the edges of the document", () => {
+    const testEditor = renderProseMirror(doc(p("<a>ab<b>")));
+
+    testEditor.setSelection({ anchor: "a", head: "b" });
+    testEditor.type("{Shift-ArrowRight}");
+
+    expect(testEditor).toHaveSelection({ anchor: "a", head: "b" });
+
+    testEditor.setSelection({ anchor: "b", head: "a" });
+    testEditor.type("{Shift-ArrowLeft}");
+
+    expect(testEditor).toHaveSelection({ anchor: "b", head: "a" });
   });
 
   test("should throw for word motion and word extension", () => {
