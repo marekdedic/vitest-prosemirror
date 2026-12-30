@@ -1,5 +1,6 @@
 import type { EditorView } from "prosemirror-view";
 
+import { copy, cut } from "../clipboard/copy";
 import {
   backward,
   deleteText,
@@ -15,6 +16,8 @@ type KeyAction =
   | { character: string; type: "type" }
   | { direction: -1 | 1; extend: boolean; type: "moveCaret" }
   | { direction: -1 | 1; type: "delete" }
+  | { type: "copy" }
+  | { type: "cut" }
   | { type: "ignore" };
 
 const ignoredKeys = new Set([
@@ -34,6 +37,11 @@ const suppressesCharacter = (modifiers?: KeyboardModifiers): boolean =>
   modifiers?.altKey === true ||
   modifiers?.ctrlKey === true ||
   modifiers?.metaKey === true;
+
+const isOnlyCtrl = (modifiers?: KeyboardModifiers): boolean =>
+  modifiers?.ctrlKey === true &&
+  modifiers.altKey !== true &&
+  modifiers.metaKey !== true;
 
 const isLetter = (key: string): boolean => /^[a-z]$/iu.test(key);
 
@@ -68,6 +76,10 @@ export function type(view: EditorView, text: string): void {
       const action = keyAction(character, modifiers);
       if (action.type === "delete") {
         deleteText(view, action.direction);
+      } else if (action.type === "copy") {
+        copy(view);
+      } else if (action.type === "cut") {
+        cut(view);
       } else if (action.type === "moveCaret") {
         moveCaret(view, action.direction, action.extend);
       } else if (action.type === "type") {
@@ -98,6 +110,15 @@ function keyAction(key: string, modifiers?: KeyboardModifiers): KeyAction {
   if (key === "Backspace") {
     return { direction: backward, type: "delete" };
   }
+  // Browsers cut on Shift-Delete everywhere but on a Mac, which is never simulated
+  // (see parseKeyChord).
+  if (
+    key === "Delete" &&
+    modifiers?.shiftKey === true &&
+    !suppressesCharacter(modifiers)
+  ) {
+    return { type: "cut" };
+  }
   if (key === "Delete") {
     return { direction: forward, type: "delete" };
   }
@@ -111,6 +132,21 @@ function keyAction(key: string, modifiers?: KeyboardModifiers): KeyAction {
     }
     if (modifiers?.shiftKey === true && !suppressesCharacter(modifiers)) {
       return { direction, extend: true, type: "moveCaret" };
+    }
+  }
+  if (isOnlyCtrl(modifiers)) {
+    // With Shift, the letter is uppercase, and browsers neither copy nor cut.
+    if (key === "c") {
+      return { type: "copy" };
+    }
+    if (key === "x") {
+      return { type: "cut" };
+    }
+    // With Shift, browsers paste as plain text.
+    if (key === "v" || key === "V") {
+      throw new Error(
+        "Cannot simulate pasting with a key, as there is no clipboard to paste from. Use paste() instead.",
+      );
     }
   }
   // Multi-character tokens are key names; anything else is the character it produces.
