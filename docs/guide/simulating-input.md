@@ -95,6 +95,8 @@ browser would natively do:
 | ----------------------------------- | -------------------------------------------------- |
 | a printable character               | insert that character                              |
 | `Backspace` / `Delete`              | delete before / after the caret                    |
+| `Shift-Delete` / `Mod-x`            | [cut](#cutting) the selection                      |
+| `Mod-c`                             | [copy](#copying) the selection                     |
 | `ArrowLeft` / `ArrowRight`          | move the caret one grapheme                        |
 | `Shift-ArrowLeft` / `Shift-ArrowRight` | extend the selection one grapheme               |
 | `Shift`, `Ctrl`, `Alt`, `Meta`, `CapsLock`, `Tab` | ignored (no-op)                     |
@@ -107,6 +109,14 @@ So `{Enter}` only splits a paragraph if a keymap binds `Enter` (for example
 `baseKeymap`). With no such binding, ProseMirror itself stops the browser from
 acting on the key in an editable editor, so nothing happens. The same goes for
 `Escape`.
+
+Cutting and copying with a key runs the same events as `cut()` and `copy()`, but
+`type` doesn't return the clipboard's contents, so call those methods if you need
+them. With an empty selection, `Shift-Delete` deletes nothing, as in a browser. On
+macOS, `Shift-Delete` only deletes, but the tester never simulates that.
+
+`Mod-v` and `Mod-Shift-v` throw if no handler claims them, because there is no
+clipboard to paste from. Use [`paste`](#pasting) instead.
 
 Any other named key throws if neither your plugins nor ProseMirror handle it, e.g.
 `Cannot simulate the "ArrowUp" key`, rather than silently type its name into your
