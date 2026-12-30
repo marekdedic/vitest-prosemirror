@@ -302,7 +302,6 @@ const characterKeys = new Map<string, KeyIdentity>(
   }),
 );
 
-// Match one Unicode code point, including line breaks and surrogate pairs.
 export const singleCodePoint = (key: string): number | undefined =>
   /^.$/su.test(key) ? key.codePointAt(0) : undefined;
 

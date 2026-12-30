@@ -1,5 +1,7 @@
 import type { EditorView } from "prosemirror-view";
 
+import { TextSelection } from "prosemirror-state";
+
 import { copy, cut } from "../clipboard/copy";
 import {
   backward,
@@ -115,6 +117,19 @@ export function type(view: EditorView, text: string): void {
       } else if (action.type === "moveCaret") {
         moveCaret(view, action.direction, action.extend);
       } else if (action.type === "type") {
+        const { selection } = view.state;
+        // For these selections ProseMirror inserts text on keypress with
+        // String.fromCharCode, which would keep only the low 16 bits.
+        if (
+          view.editable &&
+          identity.charCode > 0xffff &&
+          (!(selection instanceof TextSelection) ||
+            !selection.$from.sameParent(selection.$to))
+        ) {
+          throw new Error(
+            "Cannot simulate typing a character above U+FFFF without a text selection within one parent.",
+          );
+        }
         const keypressEvent = keyboardEvent("keypress", {
           ...eventInit,
           // Keypress reports the code point of the character, not the key's virtual code.
