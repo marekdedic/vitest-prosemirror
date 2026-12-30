@@ -83,17 +83,20 @@ export function type(view: EditorView, text: string): void {
       } else if (action.type === "moveCaret") {
         moveCaret(view, action.direction, action.extend);
       } else if (action.type === "type") {
-        view.dispatchEvent(
-          keyboardEvent("keypress", {
-            ...eventInit,
-            // Keypress reports the code point of the character, not the key's virtual code.
-            // eslint-disable-next-line @typescript-eslint/no-deprecated -- supporting deprecated charCode for legacy code that reads it.
-            charCode: identity.charCode,
-            // eslint-disable-next-line @typescript-eslint/no-deprecated -- supporting deprecated keyCode for legacy code that reads it.
-            keyCode: identity.charCode,
-          }),
-        );
-        typeCharacter(view, action.character);
+        const keypressEvent = keyboardEvent("keypress", {
+          ...eventInit,
+          // Keypress reports the code point of the character, not the key's virtual code.
+          // eslint-disable-next-line @typescript-eslint/no-deprecated -- supporting deprecated charCode for legacy code that reads it.
+          charCode: identity.charCode,
+          // eslint-disable-next-line @typescript-eslint/no-deprecated -- supporting deprecated keyCode for legacy code that reads it.
+          keyCode: identity.charCode,
+        });
+        view.dispatchEvent(keypressEvent);
+        // ProseMirror inserts the text itself and cancels the keypress for a selection that
+        // isn't a TextSelection within one parent.
+        if (!keypressEvent.defaultPrevented) {
+          typeCharacter(view, action.character);
+        }
       }
     }
 
