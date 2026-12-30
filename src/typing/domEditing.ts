@@ -32,14 +32,13 @@ export function moveCaret(
 ): void {
   const { doc, selection } = view.state;
   if (extend) {
-    const head = graphemeStep(view, selection.head, direction);
+    const $pos = doc.resolve(graphemeStep(view, selection.head, direction));
+    // For a position between textblocks, TextSelection.between searches back towards the
+    // anchor, which would undo the step.
+    const $head = Selection.findFrom($pos, direction, true)?.$head ?? $pos;
     view.dispatch(
       view.state.tr.setSelection(
-        TextSelection.between(
-          doc.resolve(selection.anchor),
-          doc.resolve(head),
-          direction,
-        ),
+        TextSelection.between(doc.resolve(selection.anchor), $head, direction),
       ),
     );
     return;
