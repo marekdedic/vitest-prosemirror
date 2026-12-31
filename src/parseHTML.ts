@@ -9,17 +9,19 @@ import {
 // context, so assigning `<td>..</td>` to a detached element discards the tags
 // and keeps only the text. This is the ancestor chain each such element needs
 // to survive parsing, mirroring prosemirror-view's own private `wrapMap`.
-const wrapMap: Record<string, Array<string>> = {
-  caption: ["table"],
-  col: ["table", "colgroup"],
-  colgroup: ["table"],
-  tbody: ["table"],
-  td: ["table", "tbody", "tr"],
-  tfoot: ["table"],
-  th: ["table", "tbody", "tr"],
-  thead: ["table"],
-  tr: ["table", "tbody"],
-};
+const wrapMap = new Map<string, Array<string>>(
+  Object.entries({
+    caption: ["table"],
+    col: ["table", "colgroup"],
+    colgroup: ["table"],
+    tbody: ["table"],
+    td: ["table", "tbody", "tr"],
+    tfoot: ["table"],
+    th: ["table", "tbody", "tr"],
+    thead: ["table"],
+    tr: ["table", "tbody"],
+  }),
+);
 
 export function parseHTML(
   html: string,
@@ -37,7 +39,7 @@ function readHTML(rawHtml: string): HTMLElement {
   const stripped = metas ? rawHtml.slice(metas[0].length) : rawHtml;
 
   const firstTag = /<([a-z][^>\s]+)/iu.exec(stripped);
-  const wrap = firstTag ? wrapMap[firstTag[1].toLowerCase()] : undefined;
+  const wrap = firstTag ? wrapMap.get(firstTag[1].toLowerCase()) : undefined;
   const html =
     wrap === undefined
       ? stripped

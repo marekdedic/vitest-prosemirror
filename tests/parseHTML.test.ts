@@ -78,6 +78,14 @@ describe("parseHTML", () => {
     );
   });
 
+  test("parses a tag named like an Object.prototype member", () => {
+    expect.assertions(1);
+
+    expect(
+      parseHTML("<constructor>x</constructor>", schema),
+    ).toEqualProseMirrorNode(doc(paragraph("x")));
+  });
+
   test("honours the topNode option", () => {
     expect.assertions(1);
 
