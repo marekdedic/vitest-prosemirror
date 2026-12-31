@@ -88,6 +88,13 @@ test("Stringifying text with bidirectional and format characters", () => {
   expect(stringifyProseMirrorNode(tree)).toBe("'a\\u202eb\\u200fc\\u200dd'");
 });
 
+test("Stringifying text with format characters above U+FFFF", () => {
+  // U+E0067 TAG LATIN SMALL LETTER G, U+E007F CANCEL TAG
+  const tree = basicSchema.text("a\u{e0067}b\u{e007f}");
+
+  expect(stringifyProseMirrorNode(tree)).toBe("'a\\u{e0067}b\\u{e007f}'");
+});
+
 test("Stringifying whitespace-only text", () => {
   const tree = basicSchema.text(" ");
 

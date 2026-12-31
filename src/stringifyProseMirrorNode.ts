@@ -45,8 +45,14 @@ function escapeText(text: string): string {
         return "\\'";
       case "\\":
         return "\\\\";
-      default:
-        return `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`;
+      default: {
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- the regex always matches a character
+        const codePoint = char.codePointAt(0)!;
+        const hex = codePoint.toString(16);
+        return codePoint > 0xffff
+          ? `\\u{${hex}}`
+          : `\\u${hex.padStart(4, "0")}`;
+      }
     }
   });
 }
