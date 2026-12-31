@@ -5,7 +5,7 @@ import { schema as basicSchema } from "prosemirror-schema-basic";
 import { describe, expect, test } from "vitest";
 
 import { renderProseMirror } from "../../src/index";
-import { blockquote, doc, img, p, strong } from "../builders";
+import { blockquote, doc, em, img, p, strong } from "../builders";
 
 describe("deletion", () => {
   test("should delete the character before the cursor", () => {
@@ -176,6 +176,52 @@ describe("deletion", () => {
     const expectedDoc = doc(p("Hello World!!"));
 
     expect(testEditor.doc).toEqualProseMirrorNode(expectedDoc);
+  });
+
+  test.each([
+    {
+      expected: doc(p()),
+      initial: doc(p(strong("<selStart>cd<selEnd>"))),
+      keys: "{Backspace}",
+      name: "a whole marked paragraph",
+    },
+    {
+      expected: doc(p("ab")),
+      initial: doc(p("ab", strong("<selStart>cd<selEnd>"))),
+      keys: "{Backspace}",
+      name: "a whole mark after unmarked text",
+    },
+    {
+      expected: doc(p("ab", strong("d"))),
+      initial: doc(p("ab", strong("<selStart>c<selEnd>d"))),
+      keys: "{Backspace}",
+      name: "the first character of a mark",
+    },
+    {
+      expected: doc(p("ab", strong("d"))),
+      initial: doc(p("ab<selStart><selEnd>", strong("cd"))),
+      keys: "{Delete}",
+      name: "the character after a cursor before a mark",
+    },
+    {
+      expected: doc(p(strong("ab"), "d")),
+      initial: doc(p(strong("ab<selStart><selEnd>"), "cd")),
+      keys: "{Delete}",
+      name: "the character after a cursor at the end of a mark",
+    },
+    {
+      expected: doc(p(em("ab", strong("d")))),
+      initial: doc(p(em("ab", strong("<selStart>c<selEnd>d")))),
+      keys: "{Backspace}",
+      name: "the first character of a nested mark",
+    },
+  ])("should delete $name", ({ expected, initial, keys }) => {
+    const testEditor = renderProseMirror(initial);
+
+    testEditor.setSelection({ anchor: "selStart", head: "selEnd" });
+    testEditor.type(keys);
+
+    expect(testEditor.doc).toEqualProseMirrorNode(expected);
   });
 
   test("should throw for an unhandled selection spanning several DOM nodes", () => {
