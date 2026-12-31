@@ -1,9 +1,7 @@
 import type { Mark, Node } from "prosemirror-model";
 import type { Selection } from "prosemirror-state";
 
-import stringifyObject from "stringify-object";
-
-import { stringifyObjectOptions } from "./stringifyMark";
+import { stringifyAttrs } from "./stringifyAttrs";
 import { containsRTL } from "./typing/direction";
 
 type Markers = Map<number, string>;
@@ -131,7 +129,7 @@ function renderElement(
   };
 
   if (hasAttrs) {
-    pushArg(stringifyObject(node.attrs, stringifyObjectOptions));
+    pushArg(stringifyAttrs(node.attrs));
   }
 
   if (!node.type.isLeaf) {
@@ -191,7 +189,7 @@ function wrapMarks(marks: ReadonlyArray<Mark>, origContent: string): string {
     const items: Array<string> = [content];
 
     if (hasAttrs) {
-      items.unshift(stringifyObject(mark.attrs, stringifyObjectOptions));
+      items.unshift(stringifyAttrs(mark.attrs));
     }
 
     content = `${mark.type.name}(${items.join(", ")})`;
