@@ -23,6 +23,17 @@ describe("toEqualProseMirrorNode", () => {
     }).toThrow(/Difference/u);
   });
 
+  test("should fail when texts differ only in format characters above U+FFFF", () => {
+    // The flags of England and Scotland
+    const england =
+      "\u{1f3f4}\u{e0067}\u{e0062}\u{e0065}\u{e006e}\u{e0067}\u{e007f}";
+    const scotland =
+      "\u{1f3f4}\u{e0067}\u{e0062}\u{e0073}\u{e0063}\u{e0074}\u{e007f}";
+
+    expect(paragraph(england)).toEqualProseMirrorNode(paragraph(england));
+    expect(paragraph(england)).not.toEqualProseMirrorNode(paragraph(scotland));
+  });
+
   test("should fail when two structurally identical nodes come from different schemas", () => {
     expect.assertions(2);
 
