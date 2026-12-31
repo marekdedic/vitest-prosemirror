@@ -148,28 +148,39 @@ function replaceText(
   to: number,
   text: string,
 ): void {
-  // Asking for the DOM position on the left mirrors the browser, which puts the caret at
-  // the end of the preceding text node rather than the start of the following one.
-  const fromDOM = view.domAtPos(from, backward);
-  const target = characterDataAt(fromDOM.node, fromDOM.offset)?.target;
-  if (target === undefined) {
-    throw new Error(
-      "Cannot simulate deleting a range that is not inside a single text node",
-    );
-  }
-  const nodeStart = view.posAtDOM(target, 0);
-  const fromOffset = from - nodeStart;
-  const toOffset = to - nodeStart;
-  if (fromOffset < 0 || toOffset > target.data.length) {
+  const range = textRange(view, from, to);
+  if (range === null) {
     throw new Error(
       "Cannot simulate deleting a range that is not inside a single text node",
     );
   }
 
+  const { fromOffset, target, toOffset } = range;
   target.data =
     target.data.slice(0, fromOffset) + text + target.data.slice(toOffset);
   placeDOMCaret(view, target, fromOffset + text.length);
   flushDOMChanges(view);
+}
+
+function textRange(
+  view: EditorView,
+  from: number,
+  to: number,
+): { fromOffset: number; target: CharacterData; toOffset: number } | null {
+  // At a mark boundary, the text node containing the range is only found from one side.
+  for (const side of [backward, forward]) {
+    const { node, offset } = view.domAtPos(from, side);
+    const target = characterDataAt(node, offset)?.target;
+    if (target !== undefined) {
+      const nodeStart = view.posAtDOM(target, 0);
+      const fromOffset = from - nodeStart;
+      const toOffset = to - nodeStart;
+      if (fromOffset >= 0 && toOffset <= target.data.length) {
+        return { fromOffset, target, toOffset };
+      }
+    }
+  }
+  return null;
 }
 
 function throwRTL(direction: -1 | 1): never {

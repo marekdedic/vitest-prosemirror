@@ -5,7 +5,7 @@ import { Plugin } from "prosemirror-state";
 import { describe, expect, test, vi } from "vitest";
 
 import { renderProseMirror } from "../../src/index";
-import { doc, p } from "../builders";
+import { doc, em, p, strong } from "../builders";
 
 describe("typing over a selection", () => {
   test("should pass the selected range to 'handleTextInput'", () => {
@@ -81,6 +81,40 @@ describe("typing over a selection", () => {
     editor.type("!");
 
     expect(editor.doc).toEqualProseMirrorNode(doc(p("X")));
+  });
+
+  test.each([
+    {
+      expected: doc(p(strong("xy"))),
+      initial: doc(p(strong("<selStart>cd<selEnd>"))),
+      name: "a whole marked paragraph",
+    },
+    {
+      expected: doc(p("ab", strong("xy"), "ef")),
+      initial: doc(p("ab", strong("<selStart>cd<selEnd>"), "ef")),
+      name: "a whole mark between unmarked text",
+    },
+    {
+      expected: doc(p("ab", strong("xyd"))),
+      initial: doc(p("ab", strong("<selStart>c<selEnd>d"))),
+      name: "the start of a mark",
+    },
+    {
+      expected: doc(p(em("ab"), strong("xy"))),
+      initial: doc(p(em("ab"), strong("<selStart>cd<selEnd>"))),
+      name: "a whole mark after another mark",
+    },
+    {
+      expected: doc(p(strong("ab"), "xy")),
+      initial: doc(p(strong("ab"), "<selStart>cd<selEnd>")),
+      name: "unmarked text after a mark",
+    },
+  ])("should keep the marks when replacing $name", ({ expected, initial }) => {
+    const editor = renderProseMirror(initial);
+    editor.setSelection({ anchor: "selStart", head: "selEnd" });
+    editor.type("xy");
+
+    expect(editor.doc).toEqualProseMirrorNode(expected);
   });
 
   // The DOM change is then smaller than the selection, or none at all.
