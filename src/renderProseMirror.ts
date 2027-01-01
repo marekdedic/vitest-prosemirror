@@ -228,9 +228,21 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
 
   private unmount(): void {
     this.mountPoint.remove();
-    document.getSelection()?.removeAllRanges();
     autoCleanupEditors.delete(this);
     liveEditors.delete(this);
+    // Checking whether the selection is in this editor instead would miss some
+    // cases, as removing nodes can move the selection out of it or detach it.
+    const selection = document.getSelection();
+    if (
+      selection &&
+      ![...liveEditors].some(
+        ({ mountPoint }) =>
+          mountPoint.contains(selection.anchorNode) &&
+          mountPoint.contains(selection.focusNode),
+      )
+    ) {
+      selection.removeAllRanges();
+    }
     if (liveEditors.size === 0) {
       uninstallProseMirrorCSS();
     }
