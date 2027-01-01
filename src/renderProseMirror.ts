@@ -73,7 +73,9 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
     options: Partial<Options> = {},
   ) {
     if (typeof document === "undefined") {
-      throw new Error("TODO");
+      throw new Error(
+        'renderProseMirror needs a DOM. Set the Vitest "environment" option to "jsdom" or "happy-dom".',
+      );
     }
 
     this.mountPoint = document.createElement("div");
