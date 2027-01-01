@@ -33,8 +33,22 @@ const liveEditors = new Set<ProseMirrorEditorImpl>();
 const autoCleanupEditors = new Set<ProseMirrorEditorImpl>();
 
 export const cleanupEditors = (): void => {
+  const errors: Array<unknown> = [];
   for (const editor of [...autoCleanupEditors]) {
-    editor.destroy();
+    try {
+      editor.destroy();
+    } catch (error) {
+      errors.push(error);
+    }
+  }
+  if (errors.length === 1) {
+    throw errors[0];
+  }
+  if (errors.length > 1) {
+    throw new AggregateError(
+      errors,
+      `Destroying ${errors.length.toString()} editors failed:\n${errors.map(String).join("\n")}`,
+    );
   }
 };
 
@@ -78,9 +92,6 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
       );
     }
 
-    this.mountPoint = document.createElement("div");
-    document.body.append(this.mountPoint);
-
     const { autoCleanup = true, editorProps = {} } = options;
     const { plugins = [], ...directEditorProps } = editorProps;
 
@@ -89,15 +100,23 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
       plugins,
     });
 
+    this.mountPoint = document.createElement("div");
+    document.body.append(this.mountPoint);
+
     installProseMirrorCSS();
     mockElementFromPoint();
     mockRangeRects();
     mockSelectionChange();
 
-    this.view = new EditorView(this.mountPoint, {
-      state,
-      ...directEditorProps,
-    });
+    try {
+      this.view = new EditorView(this.mountPoint, {
+        state,
+        ...directEditorProps,
+      });
+    } catch (error) {
+      this.unmount();
+      throw error;
+    }
 
     liveEditors.add(this);
     if (autoCleanup) {
@@ -141,13 +160,10 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
       return;
     }
     this.destroyed = true;
-    this.view.destroy();
-    this.mountPoint.remove();
-    document.getSelection()?.removeAllRanges();
-    autoCleanupEditors.delete(this);
-    liveEditors.delete(this);
-    if (liveEditors.size === 0) {
-      uninstallProseMirrorCSS();
+    try {
+      this.view.destroy();
+    } finally {
+      this.unmount();
     }
   }
 
@@ -207,6 +223,16 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
       throw new Error(
         "This ProseMirror editor has been destroyed. Editors are destroyed automatically after each test; pass { autoCleanup: false } to keep one alive (e.g. across a beforeAll).",
       );
+    }
+  }
+
+  private unmount(): void {
+    this.mountPoint.remove();
+    document.getSelection()?.removeAllRanges();
+    autoCleanupEditors.delete(this);
+    liveEditors.delete(this);
+    if (liveEditors.size === 0) {
+      uninstallProseMirrorCSS();
     }
   }
 }
