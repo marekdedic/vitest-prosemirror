@@ -162,6 +162,55 @@ test("Stringifying a node type with a toDebugString hook", () => {
   );
 });
 
+describe("Stringifying text with a toDebugString hook", () => {
+  const schema = new Schema({
+    marks: { em: {} },
+    nodes: {
+      doc: { content: "text*" },
+      text: {
+        toDebugString: (node): string => `text=${String(node.text)}`,
+      },
+    },
+  });
+  const single = schema.node("doc", null, [schema.text("abc")]);
+  const marked = schema.node("doc", null, [
+    schema.text("abc"),
+    schema.text("def", [schema.mark("em")]),
+  ]);
+
+  test("as the top-level node", () => {
+    expect(stringifyProseMirrorNode(schema.text("abc"))).toBe("text=abc");
+  });
+
+  test("as an only child", () => {
+    expect(stringifyProseMirrorNode(single)).toBe("doc(text=abc)");
+  });
+
+  test("with marks", () => {
+    expect(stringifyProseMirrorNode(marked)).toBe(
+      "doc(\n  text=abc,\n  em(text=def),\n)",
+    );
+  });
+
+  test("with a selection around it", () => {
+    expect(
+      stringifyProseMirrorNode(single, TextSelection.create(single, 0, 3)),
+    ).toBe("doc(\n  '<anchor>',\n  text=abc,\n  '<head>',\n)");
+  });
+
+  test("with a cursor between two text nodes", () => {
+    expect(
+      stringifyProseMirrorNode(marked, TextSelection.create(marked, 3)),
+    ).toBe("doc(\n  text=abc,\n  '<cursor>',\n  em(text=def),\n)");
+  });
+
+  test("with a cursor inside it", () => {
+    expect(
+      stringifyProseMirrorNode(single, TextSelection.create(single, 1)),
+    ).toBe("doc(text=abc)");
+  });
+});
+
 test("Stringifying a leaf node with a mark", () => {
   const tree = basicSchema.nodes.image
     .create({ src: "img.jpg" })

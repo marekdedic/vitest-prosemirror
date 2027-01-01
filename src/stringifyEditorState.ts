@@ -1,5 +1,6 @@
 import type { EditorState } from "prosemirror-state";
 
+import { describeSelection } from "./describeSelection";
 import { stringifyMark } from "./stringifyMark";
 import { stringifyProseMirrorNode } from "./stringifyProseMirrorNode";
 
@@ -11,7 +12,7 @@ export function stringifyEditorState(
 
   const lines = [
     stringifyProseMirrorNode(doc, selection, indentation),
-    `${indentation}# selection: ${selection.constructor.name} ${String(selection.from)}..${String(selection.to)}`,
+    `${indentation}# selection: ${describeSelection(selection)}`,
   ];
 
   if (storedMarks !== null) {

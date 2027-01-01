@@ -3,6 +3,7 @@ import type { EditorState } from "prosemirror-state";
 
 import { afterEach, expect } from "vitest";
 
+import { describeSelection } from "./describeSelection";
 import { isEditorState } from "./isEditorState";
 import { isProseMirrorNode } from "./isProseMirrorNode";
 import { cleanupEditors, ProseMirrorEditorImpl } from "./renderProseMirror";
@@ -55,13 +56,14 @@ expect.extend({
           `Actual:\n${this.utils.printReceived(receivedDoc)}`
       : (): string => {
           const diffString = this.utils.diff(expectedDoc, receivedDoc);
-          // Always name the selection kind: when only the kind differs (e.g. an
-          // `AllSelection` vs a `TextSelection` over the same span) the marker
-          // renderings can be identical, so the diff alone would look empty.
+          // The marker renderings can be identical, so the diff alone would look
+          // empty: when only the kind differs (e.g. an `AllSelection` vs a
+          // `TextSelection` over the same span), or when the markers are inside a
+          // node with a `toDebugString` hook, which has no place for them.
           return (
             `${this.utils.matcherHint(".toHaveSelection")}\n\n` +
-            `Expected selection to equal (${this.utils.printExpected(expectedSelection.constructor.name)}):\n${this.utils.printExpected(expectedDoc)}\n` +
-            `Actual (${this.utils.printReceived(receivedSelection.constructor.name)}):\n${this.utils.printReceived(receivedDoc)}${diffString === undefined ? "" : `\n\nDifference:\n\n${diffString}`}`
+            `Expected selection to equal (${this.utils.printExpected(describeSelection(expectedSelection))}):\n${this.utils.printExpected(expectedDoc)}\n` +
+            `Actual (${this.utils.printReceived(describeSelection(receivedSelection))}):\n${this.utils.printReceived(receivedDoc)}${diffString === undefined ? "" : `\n\nDifference:\n\n${diffString}`}`
           );
         };
     return {
