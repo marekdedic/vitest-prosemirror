@@ -20,6 +20,7 @@ describe("typing in a read-only editor", () => {
     { keys: "ab", name: "over a selection", selection: { anchor: 4, head: 1 } },
     { keys: "{Backspace}", name: "Backspace", selection: 3 },
     { keys: "{Delete}", name: "Delete", selection: 3 },
+    { keys: "{Mod-Backspace}", name: "Mod-Backspace", selection: 3 },
   ])("$name changes nothing when focused", ({ keys, selection }) => {
     const editor = renderReadOnly();
     const root = editor.element("p").parentElement;
