@@ -29,7 +29,7 @@ export const resolvePos = (
   }
 
   const tags = tagsOf(doc);
-  if (value in tags) {
+  if (Object.hasOwn(tags, value)) {
     return tags[value];
   }
 
@@ -83,7 +83,7 @@ export const resolveSelection = (
   // A bare string: a reserved literal, or a tag name.
   const tags = tagsOf(doc);
   if (["all", "end", "start"].includes(selection)) {
-    if (selection in tags) {
+    if (Object.hasOwn(tags, selection)) {
       throw new Error(
         `setSelection: "${selection}" is both a reserved selection and a tag in the document. Use { anchor, head } to select the tag, or rename the tag.`,
       );
