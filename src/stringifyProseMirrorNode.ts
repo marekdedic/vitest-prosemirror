@@ -25,6 +25,14 @@ export function stringifyProseMirrorNode(
   return render(node, markers, indentation, 0);
 }
 
+// A `toDebugString` hook's output has no place for selection markers, so they can
+// only go next to such text. Markers strictly inside it are left out.
+function canHoldMarkers(node: Node): boolean {
+  return (
+    node.type.name === "text" && node.type.spec.toDebugString === undefined
+  );
+}
+
 function escapeText(text: string): string {
   // `\p{Cf}` (format) and `\p{Cc}` (control) are invisible characters
   return text.replace(/[\p{Cc}\p{Cf}'\\]/gu, (char) => {
@@ -139,37 +147,33 @@ function renderElement(
     node.content.forEach((child, offset, index) => {
       const childStart = contentStart + offset;
       const isText = child.type.name === "text";
-      const prevIsText =
-        index > 0 && node.content.child(index - 1).type.name === "text";
+      const prevHoldsMarkers =
+        index > 0 && canHoldMarkers(node.content.child(index - 1));
 
-      if (!prevIsText && !isText) {
+      if (!prevHoldsMarkers && !canHoldMarkers(child)) {
         pushMarkerAt(childStart);
       }
 
-      if (isText) {
-        pushArg(
-          wrapMarks(
-            child.marks,
-            quoteWithMarkers(child.textContent, childStart, markers),
-          ),
-        );
-      } else {
-        args.push(
-          `${render(child, markers, nextIndentation, childStart + 1)},`,
-        );
-      }
+      // Text has no opening token, so its content starts where the node does
+      const childContentStart = isText ? childStart : childStart + 1;
+      args.push(
+        `${render(child, markers, nextIndentation, childContentStart)},`,
+      );
     });
 
-    if (node.content.lastChild?.type.name !== "text") {
+    const { lastChild } = node.content;
+    if (lastChild === null || !canHoldMarkers(lastChild)) {
       pushMarkerAt(contentStart + node.content.size);
     }
   }
 
   // A node fits on one line when it has no attrs and its content is empty
-  // (possibly holding a cursor) or a single text child — never a nested node.
+  // (possibly holding a cursor) or a single text child — never a nested node or
+  // text with a standalone marker next to it.
   // The lone argument is then unwrapped from its indented, comma-suffixed form.
   const singleLine =
     !hasAttrs &&
+    args.length <= 1 &&
     (node.content.childCount === 0 ||
       (node.content.childCount === 1 &&
         node.content.firstChild?.type.name === "text"));
