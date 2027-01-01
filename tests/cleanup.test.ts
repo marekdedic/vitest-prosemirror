@@ -1,8 +1,9 @@
 import type { Node as ProseMirrorNode } from "prosemirror-model";
 
+import { Plugin } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 
-import { renderProseMirror } from "../src/index";
+import { type ProseMirrorEditor, renderProseMirror } from "../src/index";
 import { cleanupEditors } from "../src/renderProseMirror";
 import { doc, p } from "./builders";
 
@@ -10,6 +11,64 @@ const makeDoc = (): ProseMirrorNode => doc(p("Hello"));
 
 const destroyedMessage =
   "This ProseMirror editor has been destroyed. Editors are destroyed automatically after each test; pass { autoCleanup: false } to keep one alive (e.g. across a beforeAll).";
+
+const styleCount = (): number => document.head.querySelectorAll("style").length;
+
+const renderWithThrowingDestroy = (message: string): ProseMirrorEditor =>
+  renderProseMirror(makeDoc(), {
+    editorProps: {
+      nodeViews: {
+        paragraph: () => {
+          const dom = document.createElement("p");
+          return {
+            contentDOM: dom,
+            destroy: (): void => {
+              throw new Error(message);
+            },
+            dom,
+          };
+        },
+      },
+    },
+  });
+
+describe("failed creation", () => {
+  const throwBoom = (): never => {
+    throw new Error("boom");
+  };
+
+  test.each([
+    ["a node view", { nodeViews: { paragraph: throwBoom } }],
+    ["a plugin view", { plugins: [new Plugin({ view: throwBoom })] }],
+    [
+      "a plugin state",
+      {
+        plugins: [
+          new Plugin({ state: { apply: (): null => null, init: throwBoom } }),
+        ],
+      },
+    ],
+  ])("should clean up when %s throws", (_name, editorProps) => {
+    const styles = styleCount();
+
+    expect(() => renderProseMirror(makeDoc(), { editorProps })).toThrow("boom");
+    expect(document.body.children).toHaveLength(0);
+    expect(styleCount()).toBe(styles);
+  });
+
+  test("should keep the stylesheet for other live editors", () => {
+    renderProseMirror(makeDoc());
+    const styles = styleCount();
+
+    expect(() =>
+      renderProseMirror(makeDoc(), {
+        editorProps: { nodeViews: { paragraph: throwBoom } },
+      }),
+    ).toThrow("boom");
+    expect(document.body.children).toHaveLength(1);
+    expect(styleCount()).toBe(styles);
+  });
+});
 
 describe("destroy", () => {
   test("should remove the editor element from the document", () => {
@@ -52,6 +111,41 @@ describe("destroy", () => {
     expect(() => {
       testEditor.setSelection("end");
     }).toThrow(destroyedMessage);
+  });
+});
+
+describe("failed destruction", () => {
+  test("should clean up and report the error", () => {
+    const styles = styleCount();
+    const testEditor = renderWithThrowingDestroy("boom");
+
+    expect(() => {
+      testEditor.destroy();
+    }).toThrow("boom");
+    expect(document.body.children).toHaveLength(0);
+    expect(styleCount()).toBe(styles);
+    expect(() => testEditor.doc).toThrow(destroyedMessage);
+  });
+
+  test("should not stop cleanupEditors from destroying the other editors", () => {
+    const styles = styleCount();
+    renderWithThrowingDestroy("boom");
+    const other = renderProseMirror(makeDoc());
+
+    expect(cleanupEditors).toThrow(/^boom$/u);
+    expect(() => other.doc).toThrow(destroyedMessage);
+    expect(document.body.children).toHaveLength(0);
+    expect(styleCount()).toBe(styles);
+  });
+
+  test("should make cleanupEditors report every error", () => {
+    renderWithThrowingDestroy("first");
+    renderWithThrowingDestroy("second");
+
+    expect(cleanupEditors).toThrow(
+      "Destroying 2 editors failed:\nError: first\nError: second",
+    );
+    expect(document.body.children).toHaveLength(0);
   });
 });
 
