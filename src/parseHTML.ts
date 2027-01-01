@@ -50,8 +50,7 @@ function readHTML(rawHtml: string): HTMLElement {
           .reverse()
           .join("");
 
-  let elt: HTMLElement =
-    document.implementation.createHTMLDocument("title").body;
+  let elt = document.implementation.createHTMLDocument("title").body;
   elt.innerHTML = html;
   if (wrap) {
     for (const n of wrap) {
