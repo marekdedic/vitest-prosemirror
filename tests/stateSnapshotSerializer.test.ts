@@ -1,4 +1,5 @@
 import { toggleMark } from "prosemirror-commands";
+import { Schema } from "prosemirror-model";
 import { schema as basicSchema } from "prosemirror-schema-basic";
 import { AllSelection, NodeSelection } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
@@ -15,7 +16,7 @@ describe("state snapshot serializer", () => {
       doc(
         paragraph('foo<anchor>bar<head>'),
       )
-      # selection: TextSelection 4..7
+      # selection: TextSelection, anchor 4, head 7
     `);
   });
 
@@ -27,7 +28,7 @@ describe("state snapshot serializer", () => {
       doc(
         paragraph('foo<anchor>bar<head>'),
       )
-      # selection: TextSelection 4..7
+      # selection: TextSelection, anchor 4, head 7
     `);
   });
 
@@ -39,7 +40,7 @@ describe("state snapshot serializer", () => {
       doc(
         paragraph('foo<cursor>bar'),
       )
-      # selection: TextSelection 4..4
+      # selection: TextSelection, anchor 4, head 4
     `);
   });
 
@@ -54,7 +55,7 @@ describe("state snapshot serializer", () => {
         paragraph('foobar'),
         '<head>',
       )
-      # selection: AllSelection 0..8
+      # selection: AllSelection, anchor 0, head 8
     `);
   });
 
@@ -70,7 +71,23 @@ describe("state snapshot serializer", () => {
         horizontal_rule(),
         '<head>',
       )
-      # selection: NodeSelection 5..6
+      # selection: NodeSelection, anchor 5, head 6
+    `);
+  });
+
+  test("shows the direction when the markers can't be rendered", () => {
+    const schema = new Schema({
+      nodes: {
+        doc: { content: "text*" },
+        text: { toDebugString: (): string => "CUSTOM" },
+      },
+    });
+    const t = renderProseMirror(schema.node("doc", null, [schema.text("abc")]));
+    t.setSelection({ anchor: 2, head: 1 });
+
+    expect(t.state).toMatchInlineSnapshot(`
+      doc(CUSTOM)
+      # selection: TextSelection, anchor 2, head 1
     `);
   });
 
@@ -83,7 +100,7 @@ describe("state snapshot serializer", () => {
       doc(
         paragraph('foo<cursor>bar'),
       )
-      # selection: TextSelection 4..4
+      # selection: TextSelection, anchor 4, head 4
       # storedMarks: [strong]
     `);
   });
@@ -104,7 +121,7 @@ describe("state snapshot serializer", () => {
       doc(
         paragraph('foo<cursor>bar'),
       )
-      # selection: TextSelection 4..4
+      # selection: TextSelection, anchor 4, head 4
       # storedMarks: [link({href: 'https://x', title: null})]
     `);
   });
@@ -117,7 +134,7 @@ describe("state snapshot serializer", () => {
       doc(
         paragraph('<cursor>foobar'),
       )
-      # selection: TextSelection 1..1
+      # selection: TextSelection, anchor 1, head 1
     `);
   });
 

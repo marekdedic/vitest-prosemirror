@@ -1,8 +1,9 @@
 import type { Node } from "prosemirror-model";
-import type { EditorState, Selection } from "prosemirror-state";
+import type { EditorState } from "prosemirror-state";
 
 import { afterEach, expect } from "vitest";
 
+import { describeSelection } from "./describeSelection";
 import { isEditorState } from "./isEditorState";
 import { isProseMirrorNode } from "./isProseMirrorNode";
 import { cleanupEditors, ProseMirrorEditorImpl } from "./renderProseMirror";
@@ -11,10 +12,6 @@ import { stringifyEditorState } from "./stringifyEditorState";
 import { stringifyProseMirrorNode } from "./stringifyProseMirrorNode";
 
 afterEach(cleanupEditors);
-
-function describeSelection({ anchor, constructor, head }: Selection): string {
-  return `${constructor.name}, anchor ${String(anchor)}, head ${String(head)}`;
-}
 
 expect.extend({
   toEqualProseMirrorNode(received: Node, expected: Node) {

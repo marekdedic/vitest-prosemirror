@@ -119,7 +119,7 @@ expect(editor.doc).toMatchInlineSnapshot(`
 Passing the tester or an `EditorState` captures the document **and** the
 selection — and stored marks, when present. The selection appears both as inline
 markers in the document (`<cursor>` for a caret, `<anchor>` / `<head>` for a
-range) and as a trailing summary line naming its kind and range:
+range) and as a trailing summary line naming its kind and positions:
 
 ```ts
 editor.setSelection({ anchor: 4, head: 7 });
@@ -128,7 +128,7 @@ expect(editor.state).toMatchInlineSnapshot(`
   doc(
     paragraph('foo<anchor>bar<head>'),
   )
-  # selection: TextSelection 4..7
+  # selection: TextSelection, anchor 4, head 7
 `);
 ```
 
@@ -142,7 +142,7 @@ expect(editor.state).toMatchInlineSnapshot(`
   doc(
     paragraph('foo<cursor>bar'),
   )
-  # selection: TextSelection 4..4
+  # selection: TextSelection, anchor 4, head 4
   # storedMarks: [strong]
 `);
 ```
