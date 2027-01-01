@@ -1,3 +1,4 @@
+import { Schema } from "prosemirror-model";
 import { AllSelection } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 
@@ -112,6 +113,27 @@ describe("toHaveSelection", () => {
     expect(() => {
       expect(t).toHaveSelection({ anchor: 1, head: 7 });
     }).toThrow(/TextSelection/u);
+  });
+
+  test("should print the positions when the markers can't be rendered", () => {
+    expect.assertions(4);
+
+    const schema = new Schema({
+      nodes: {
+        doc: { content: "text*" },
+        text: { toDebugString: (): string => "CUSTOM" },
+      },
+    });
+    const t = renderProseMirror(schema.node("doc", null, [schema.text("abc")]));
+    t.setSelection(1);
+
+    expect(() => {
+      expect(t).toHaveSelection(2);
+    }).toThrow(/Expected .*TextSelection, anchor 2, head 2/u);
+
+    expect(() => {
+      expect(t).toHaveSelection(2);
+    }).toThrow(/Actual .*TextSelection, anchor 1, head 1/u);
   });
 
   test("should report a message when a matching selection was expected to differ", () => {
