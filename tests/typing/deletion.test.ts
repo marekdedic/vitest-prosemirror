@@ -265,4 +265,49 @@ describe("deletion", () => {
 
     expect(testEditor.doc).toEqualProseMirrorNode(expectedDoc);
   });
+
+  describe.each(["Mod", "Alt", "Meta", "Mod-Shift"])("with %s", (modifier) => {
+    test.each(["Backspace", "Delete"])(
+      "should throw for %s without a selection",
+      (key) => {
+        const initialDoc = doc(p("foo b<cursor>ar"));
+
+        const testEditor = renderProseMirror(initialDoc);
+
+        testEditor.setSelection("cursor");
+
+        expect(() => {
+          testEditor.type(`{${modifier}-${key}}`);
+        }).toThrow(`Cannot simulate the "${key}" key`);
+        expect(testEditor.doc).toEqualProseMirrorNode(initialDoc);
+      },
+    );
+
+    test.each(["Backspace", "Delete"])(
+      "should delete the selection on %s",
+      (key) => {
+        const initialDoc = doc(p("foo <start>ba<end>r"));
+
+        const testEditor = renderProseMirror(initialDoc);
+
+        testEditor.setSelection({ anchor: "start", head: "end" });
+        testEditor.type(`{${modifier}-${key}}`);
+
+        expect(testEditor.doc).toEqualProseMirrorNode(doc(p("foo r")));
+      },
+    );
+  });
+
+  test("should let a keymap handle a key with a modifier", () => {
+    const initialDoc = doc(p("foo"));
+
+    const testEditor = renderProseMirror(initialDoc, {
+      editorProps: { plugins: [keymap({ "Mod-Backspace": () => true })] },
+    });
+
+    testEditor.setSelection("end");
+    testEditor.type("{Mod-Backspace}");
+
+    expect(testEditor.doc).toEqualProseMirrorNode(initialDoc);
+  });
 });

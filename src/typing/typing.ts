@@ -73,7 +73,7 @@ export function type(view: EditorView, text: string): void {
 
     // A cancelled keydown suppresses the keypress and the typing, but not the keyup.
     if (!keydownEvent.defaultPrevented) {
-      const action = keyAction(character, modifiers);
+      const action = keyAction(view, character, modifiers);
       if (action.type === "delete") {
         deleteText(view, action.direction);
       } else if (action.type === "copy") {
@@ -106,12 +106,13 @@ export function type(view: EditorView, text: string): void {
 
 // What a browser would do with a keydown no handler cancelled. Keys whose native effect
 // cannot be reproduced in jsdom throw rather than fall back to typing their own name.
-function keyAction(key: string, modifiers?: KeyboardModifiers): KeyAction {
+function keyAction(
+  view: EditorView,
+  key: string,
+  modifiers?: KeyboardModifiers,
+): KeyAction {
   if (ignoredKeys.has(key)) {
     return { type: "ignore" };
-  }
-  if (key === "Backspace") {
-    return { direction: backward, type: "delete" };
   }
   // Browsers cut on Shift-Delete everywhere but on a Mac, which is never simulated
   // (see parseKeyChord).
@@ -122,8 +123,19 @@ function keyAction(key: string, modifiers?: KeyboardModifiers): KeyAction {
   ) {
     return { type: "cut" };
   }
-  if (key === "Delete") {
-    return { direction: forward, type: "delete" };
+  // With Ctrl, Alt or Meta, a browser deletes up to a word or line boundary, which depends on
+  // the browser and OS. No boundary is involved when there is a selection to delete, or when
+  // the editor is read-only.
+  if (
+    (key === "Backspace" || key === "Delete") &&
+    (!suppressesCharacter(modifiers) ||
+      !view.state.selection.empty ||
+      !view.editable)
+  ) {
+    return {
+      direction: key === "Backspace" ? backward : forward,
+      type: "delete",
+    };
   }
   // Vertical motion picks its target from the caret's x-coordinate, which the zero-sized
   // Range rects make unknowable, and Ctrl/Alt word motion is not simulable yet, so those
