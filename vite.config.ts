@@ -1,8 +1,7 @@
-/// <reference types="vitest/config" />
-
 import { copyFileSync } from "fs";
 import dts from "unplugin-dts/vite";
 import { defineConfig } from "vite";
+import { coverageConfigDefaults } from "vitest/config";
 
 export default defineConfig({
   build: {
@@ -38,6 +37,10 @@ export default defineConfig({
     },
   ],
   test: {
+    coverage: {
+      // Vitest 2 and 3 also report files that no test loads.
+      exclude: [...coverageConfigDefaults.exclude, "typecheck/**"],
+    },
     // Vitest empties CSS imports by default, `?raw` ones included; the tester
     // injects prosemirror-view's stylesheet, so it needs the real contents.
     css: { include: [/prosemirror-view\/style\/prosemirror\.css/u] },

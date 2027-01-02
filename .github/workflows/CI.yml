@@ -88,6 +88,46 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: true
 
+  typecheck:
+    name: "Type-check"
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # Vitest 3.2 changed the matcher types, so 3.0 is checked as well
+        vitest: ["2", "3.0", "3", "4", "5"]
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v7.0.1
+
+      - name: "Cache NPM dependencies"
+        uses: actions/cache@v6.1.0
+        with:
+          path: "~/.npm"
+          key: >-
+            npm-typecheck-${{ runner.os }}-${{ env.cache-version }}-vitest${{
+            matrix.vitest }}-${{ hashFiles('package.json') }}
+          restore-keys: |
+            npm-typecheck-${{ runner.os }}-${{ env.cache-version }}-vitest${{ matrix.vitest }}-
+            npm-typecheck-${{ runner.os }}-${{ env.cache-version }}-
+
+      - name: "Install NPM dependencies"
+        run: |
+          npm ci
+
+      - name: "Build"
+        run: |
+          npm run build
+
+      - name: "Install the tested Vitest version"
+        run: >-
+          npm install
+          vitest@${{ matrix.vitest }}
+          @vitest/coverage-v8@${{ matrix.vitest }}
+
+      - name: "Type-check a consumer of the built package"
+        run: |
+          npm run check:types
+
   lint:
     name: "Lint"
     runs-on: ubuntu-latest

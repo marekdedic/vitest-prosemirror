@@ -1,0 +1,14 @@
+{
+  "include": ["*.ts"],
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "target": "es2023",
+    "lib": ["es2023", "dom", "dom.iterable", "esnext.disposable"],
+    "types": ["node"],
+
+    "noEmit": true,
+    "skipLibCheck": false,
+    "strict": true
+  }
+}
