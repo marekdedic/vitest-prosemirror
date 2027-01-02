@@ -18,9 +18,13 @@ const normalize = (
     return { text: content };
   }
   if (content instanceof ProseMirrorNode) {
-    const { dom, text } = view.serializeForClipboard(
-      new Slice(Fragment.from(content), 0, 0),
-    );
+    // The top node usually has no `toDOM`, and copying a whole document only
+    // copies its content too.
+    const fragment =
+      content.type === content.type.schema.topNodeType
+        ? content.content
+        : Fragment.from(content);
+    const { dom, text } = view.serializeForClipboard(new Slice(fragment, 0, 0));
     return { html: dom.innerHTML, text };
   }
   return content;
