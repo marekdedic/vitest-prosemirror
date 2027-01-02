@@ -168,7 +168,8 @@ document. End the `type()` call at the key that moves the focus.
 
 The same goes for a handler that destroys the editor, for example by closing the dialog
 it is in: that key finishes without an error, but `type()` throws if there is another key
-after it.
+after it. The other methods throw if the editor is destroyed before they have done what
+they were called for, except for clicks, which just end.
 
 To take the focus away from the editor, focus another element, or call `blur()` on
 `document.activeElement`.

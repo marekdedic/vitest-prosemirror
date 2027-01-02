@@ -1,5 +1,7 @@
 import type { EditorView } from "prosemirror-view";
 
+import { assertNotDestroyed } from "./assertNotDestroyed";
+
 // In a browser, keyboard and clipboard events go to the focused element, so
 // with the focus inside a node view, they would never reach the document.
 export const focusForInput = (view: EditorView, method: string): void => {
@@ -10,4 +12,5 @@ export const focusForInput = (view: EditorView, method: string): void => {
     );
   }
   view.focus();
+  assertNotDestroyed(view, method);
 };

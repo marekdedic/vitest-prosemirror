@@ -5,6 +5,7 @@ import { type DirectEditorProps, EditorView } from "prosemirror-view";
 
 import type { ProseMirrorEditor } from "./ProseMirrorEditor";
 
+import { assertNotDestroyed } from "./assertNotDestroyed";
 import { click, type ClickTarget } from "./click";
 import { type Clipboard, copy, cut } from "./clipboard/copy";
 import { paste, type PasteInput } from "./clipboard/paste";
@@ -170,12 +171,14 @@ export class ProseMirrorEditorImpl implements ProseMirrorEditor {
   public dragTo(at: number | string, options: DragOptions = {}): void {
     this.assertAlive();
     this.view.focus();
+    assertNotDestroyed(this.view, "dragTo");
     dragTo(this.view, at, options);
   }
 
   public drop(content: DropContent, at: number | string): void {
     this.assertAlive();
     this.view.focus();
+    assertNotDestroyed(this.view, "drop");
     drop(this.view, content, at);
   }
 
