@@ -3,7 +3,7 @@ import type { EditorView } from "prosemirror-view";
 import { Selection, TextSelection } from "prosemirror-state";
 
 import { containsRTL } from "./direction";
-import { characterDataAt } from "./dom";
+import { characterDataAt, textNodeBeside } from "./dom";
 import { backspaceBoundary, graphemeBoundary } from "./grapheme";
 
 export const backward = -1;
@@ -195,9 +195,8 @@ function textPointAt(
   pos: number,
   direction: -1 | 1,
 ): { start: number; text: string } | null {
-  const { node, offset } = view.domAtPos(pos, direction);
-  const target = characterDataAt(node, offset)?.target;
-  return target === undefined
+  const target = textNodeBeside(view, pos, direction);
+  return target === null
     ? null
     : { start: view.posAtDOM(target, 0), text: target.data };
 }
@@ -208,10 +207,9 @@ function textRange(
   to: number,
 ): { fromOffset: number; target: CharacterData; toOffset: number } | null {
   // At a mark boundary, the text node containing the range is only found from one side.
-  for (const side of [backward, forward]) {
-    const { node, offset } = view.domAtPos(from, side);
-    const target = characterDataAt(node, offset)?.target;
-    if (target !== undefined) {
+  for (const side of [backward, forward] as const) {
+    const target = textNodeBeside(view, from, side);
+    if (target !== null) {
       const nodeStart = view.posAtDOM(target, 0);
       const fromOffset = from - nodeStart;
       const toOffset = to - nodeStart;
