@@ -44,7 +44,11 @@ expect.extend({
     const state =
       received instanceof ProseMirrorEditorImpl ? received.state : received;
     const receivedSelection = state.selection;
-    const expectedSelection = resolveSelection(state.doc, expected);
+    const expectedSelection = resolveSelection(
+      state.doc,
+      expected,
+      "toHaveSelection",
+    );
 
     const receivedDoc = `\n${stringifyProseMirrorNode(state.doc, receivedSelection)}\n`;
     const expectedDoc = `\n${stringifyProseMirrorNode(state.doc, expectedSelection)}\n`;

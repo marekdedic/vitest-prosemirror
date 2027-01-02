@@ -46,6 +46,7 @@ export const resolvePos = (
 export const resolveSelection = (
   doc: ProseMirrorNode,
   selection: TesterSelection,
+  caller = "setSelection",
 ): Selection => {
   if (
     typeof selection === "object" &&
@@ -61,8 +62,8 @@ export const resolveSelection = (
     "head" in selection
   ) {
     return TextSelection.between(
-      doc.resolve(resolvePos(doc, selection.anchor, "setSelection")),
-      doc.resolve(resolvePos(doc, selection.head, "setSelection")),
+      doc.resolve(resolvePos(doc, selection.anchor, caller)),
+      doc.resolve(resolvePos(doc, selection.head, caller)),
     );
   }
 
@@ -72,7 +73,7 @@ export const resolveSelection = (
     "to" in selection
   ) {
     throw new Error(
-      "setSelection no longer accepts { from, to } — use { anchor, head } instead. The values map directly: { from: a, to: b } becomes { anchor: a, head: b }.",
+      `${caller} no longer accepts { from, to } — use { anchor, head } instead. The values map directly: { from: a, to: b } becomes { anchor: a, head: b }.`,
     );
   }
 
@@ -85,7 +86,7 @@ export const resolveSelection = (
   if (["all", "end", "start"].includes(selection)) {
     if (Object.hasOwn(tags, selection)) {
       throw new Error(
-        `setSelection: "${selection}" is both a reserved selection and a tag in the document. Use { anchor, head } to select the tag, or rename the tag.`,
+        `${caller}: "${selection}" is both a reserved selection and a tag in the document. Use { anchor, head } to select the tag, or rename the tag.`,
       );
     }
 
@@ -98,7 +99,5 @@ export const resolveSelection = (
     );
   }
 
-  return TextSelection.near(
-    doc.resolve(resolvePos(doc, selection, "setSelection")),
-  );
+  return TextSelection.near(doc.resolve(resolvePos(doc, selection, caller)));
 };
