@@ -1,10 +1,21 @@
+const controlCharacterKeys = new Map<string, string>([
+  ["\n", "Enter"],
+  ["\t", "Tab"],
+]);
+
 export function tokenizeKeyboardInput(input: string): Array<string> {
   const output = [];
 
   let currentGroupOpener: "[" | "{" | null = null;
   let group = "";
   let escaped = false;
-  for (const char of input) {
+  for (const char of input.replace(/\r\n?/gu, "\n")) {
+    const controlCharacterKey = controlCharacterKeys.get(char);
+    if (currentGroupOpener === null && controlCharacterKey !== undefined) {
+      output.push(controlCharacterKey);
+      continue;
+    }
+    assertNotControlCharacter(char);
     if (currentGroupOpener !== null) {
       if (escaped) {
         // A backslash escapes the group's own closing brace and another backslash, so a
@@ -43,6 +54,15 @@ export function tokenizeKeyboardInput(input: string): Array<string> {
   }
 
   return output;
+}
+
+function assertNotControlCharacter(char: string): void {
+  if (/\p{Cc}/u.test(char)) {
+    const codePoint = char.charCodeAt(0).toString(16).toUpperCase();
+    throw new Error(
+      `Cannot simulate typing the control character U+${codePoint.padStart(4, "0")}, as no key produces it. For a special key, use its name, e.g. "{Escape}".`,
+    );
+  }
 }
 
 // The press-and-hold / repeat / release forms of testing-library ("{key>}", "{key>5}",

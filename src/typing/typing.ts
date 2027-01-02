@@ -162,6 +162,10 @@ function keyAction(
   if (ignoredKeys.has(key)) {
     return { type: "ignore" };
   }
+  // ProseMirror handles Enter itself, but only in an editable editor.
+  if (key === "Enter" && !view.editable) {
+    return { type: "ignore" };
+  }
   // Browsers cut on Shift-Delete everywhere but on a Mac, which is never simulated
   // (see parseKeyChord).
   if (

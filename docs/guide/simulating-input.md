@@ -46,6 +46,10 @@ text with no separator:
 editor.type("first line{Enter}second line");
 ```
 
+A line break in the text (`\n`, `\r\n` or `\r`) presses `Enter`, and a tab character
+presses `Tab`, just like `{Enter}` and `{Tab}`. No key types any other control
+character, so those throw.
+
 To type a literal delimiter, double the opener — a pair of `{` yields one `{`, and
 a pair of `[` yields one `[`:
 
@@ -112,7 +116,7 @@ otherwise only the last code point, such as a combining mark.
 So `{Enter}` only splits a paragraph if a keymap binds `Enter` (for example
 `baseKeymap`). With no such binding, ProseMirror itself stops the browser from
 acting on the key in an editable editor, so nothing happens. The same goes for
-`Escape`.
+`Escape`. In a read-only editor, `{Enter}` does nothing either.
 
 Cutting and copying with a key runs the same events as `cut()` and `copy()`, but
 `type` doesn't return the clipboard's contents, so call those methods if you need
