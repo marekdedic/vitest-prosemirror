@@ -2,6 +2,8 @@ import { Schema } from "prosemirror-model";
 import { AllSelection } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 
+import type { TesterSelection } from "../src/selection";
+
 import { renderProseMirror } from "../src/renderProseMirror";
 import { doc, p } from "./builders";
 
@@ -150,5 +152,23 @@ describe("toHaveSelection", () => {
     expect(() => {
       expect(t).not.toHaveSelection({ anchor: 4, head: 7 });
     }).toThrow(/paragraph\('foo<anchor>bar<head>'\)/u);
+  });
+
+  test.each([
+    { name: "an unknown tag", selection: "typo" },
+    {
+      name: "an unknown tag in a range",
+      selection: { anchor: 1, head: "typo" },
+    },
+    { name: "an ambiguous tag", selection: "end" },
+    { name: "the removed { from, to } form", selection: { from: 1, to: 2 } },
+  ])("should name the matcher in the error for $name", ({ selection }) => {
+    expect.assertions(2);
+
+    const t = renderProseMirror(doc(p("foo<end>bar")));
+
+    expect(() => {
+      expect(t).toHaveSelection(selection as TesterSelection);
+    }).toThrow(/^toHaveSelection/u);
   });
 });

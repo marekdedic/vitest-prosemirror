@@ -56,6 +56,15 @@ describe("paste", () => {
     expect(testEditor.doc).toEqualProseMirrorNode(doc(p("a", strong("b"))));
   });
 
+  test("should paste the content of a whole document", () => {
+    const testEditor = renderProseMirror(doc(p()));
+    testEditor.setSelection("start");
+
+    testEditor.paste(doc(p("a"), p(strong("b"))));
+
+    expect(testEditor.doc).toEqualProseMirrorNode(doc(p("a"), p(strong("b"))));
+  });
+
   test("should run handlePaste with the event and slice", () => {
     expect.hasAssertions();
 
