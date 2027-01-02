@@ -57,7 +57,6 @@ const standardLocation = 0;
 const leftLocation = 1;
 
 // Enter is the only named key that fires a keypress, reported as a carriage return.
-// Tab fires none, even though the tester types a tab character for it.
 const namedCharCodes = new Map<string, number>(
   Object.entries({
     Enter: 13,

@@ -24,7 +24,7 @@ export interface ProseMirrorEditor {
   cut(): Clipboard;
   /** Double-click a target, as for `click`. */
   dblClick(target: ClickTarget): boolean;
-  /** Tear down the editor, its DOM node and the global mocks. */
+  /** Tear down the editor and its DOM node. Does nothing if already destroyed. */
   destroy(): void;
 
   /** The current document (`state.doc`). */
