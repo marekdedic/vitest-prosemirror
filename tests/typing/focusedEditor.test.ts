@@ -109,7 +109,7 @@ describe("typing in a focused editor", () => {
     expect(editor.doc).toEqualProseMirrorNode(doc(p("helloabc")));
   });
 
-  test("leaves the DOM selection alone when a handler moves the focus away", () => {
+  test("throws and leaves the DOM selection alone when a handler moves the focus away", () => {
     const outside = document.createElement("p");
     outside.tabIndex = 0;
     outside.textContent = "outside";
@@ -125,8 +125,11 @@ describe("typing in a focused editor", () => {
       },
     });
     editor.setSelection("end");
-    editor.type("abc");
 
+    expect(() => {
+      editor.type("abc");
+    }).toThrow("the focus moved from the editor to <p>");
+    expect(editor.doc).toEqualProseMirrorNode(doc(p("hello")));
     expect(document.getSelection()?.focusNode).toBe(outside.firstChild);
     expect(document.getSelection()?.focusOffset).toBe(3);
 

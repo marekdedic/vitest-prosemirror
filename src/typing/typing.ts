@@ -46,7 +46,35 @@ const isOnlyCtrl = (modifiers?: KeyboardModifiers): boolean =>
 const isLetter = (key: string): boolean => /^[a-z]$/iu.test(key);
 
 export function type(view: EditorView, text: string): void {
+  const { ownerDocument } = view.dom;
+  // A read-only editor may never have had the focus; its keys always go to the editor.
+  const startedFocused = ownerDocument.activeElement === view.dom;
+  const focusedElsewhere = (): Element | null => {
+    const { activeElement } = ownerDocument;
+    return startedFocused && activeElement !== view.dom
+      ? (activeElement ?? ownerDocument.body)
+      : null;
+  };
+  // A browser sends each event to whatever has the focus at that moment.
+  const dispatchKeyEvent = (event: KeyboardEvent): void => {
+    const target = focusedElsewhere();
+    if (target === null) {
+      view.dispatchEvent(event);
+    } else {
+      target.dispatchEvent(event);
+    }
+  };
+  const assertStillFocused = (token: string): void => {
+    const target = focusedElsewhere();
+    if (target !== null) {
+      throw new Error(
+        `type: the focus moved from the editor to <${target.localName}> while typing, so the input of "${token}" would go there instead of the document. To type into the document, return the focus to the editor first.`,
+      );
+    }
+  };
+
   for (const token of tokenizeKeyboardInput(text)) {
+    assertStillFocused(token);
     const { key, modifiers } = parseKeyChord(token);
     const character =
       isLetter(key) && modifiers.shiftKey === true ? key.toUpperCase() : key;
@@ -69,11 +97,15 @@ export function type(view: EditorView, text: string): void {
     };
 
     const keydownEvent = keyboardEvent("keydown", eventInit);
-    view.dispatchEvent(keydownEvent);
+    dispatchKeyEvent(keydownEvent);
 
     // A cancelled keydown suppresses the keypress and the typing, but not the keyup.
     if (!keydownEvent.defaultPrevented) {
       const action = keyAction(view, character, modifiers);
+      // The newly focused element may still cancel the keypress, so "type" checks after it.
+      if (action.type !== "ignore" && action.type !== "type") {
+        assertStillFocused(token);
+      }
       if (action.type === "delete") {
         deleteText(view, action.direction);
       } else if (action.type === "copy") {
@@ -91,16 +123,17 @@ export function type(view: EditorView, text: string): void {
           // eslint-disable-next-line @typescript-eslint/no-deprecated -- supporting deprecated keyCode for legacy code that reads it.
           keyCode: identity.charCode,
         });
-        view.dispatchEvent(keypressEvent);
+        dispatchKeyEvent(keypressEvent);
         // ProseMirror inserts the text itself and cancels the keypress for a selection that
         // isn't a TextSelection within one parent.
         if (!keypressEvent.defaultPrevented) {
+          assertStillFocused(token);
           typeCharacter(view, action.character);
         }
       }
     }
 
-    view.dispatchEvent(keyboardEvent("keyup", eventInit));
+    dispatchKeyEvent(keyboardEvent("keyup", eventInit));
   }
 }
 
