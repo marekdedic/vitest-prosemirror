@@ -138,13 +138,17 @@ function graphemeStep(
   pos: number,
   direction: -1 | 1,
 ): number {
+  // At the edge of right-to-left text, the caret may still move into it, whichever arrow is
+  // pressed, so the text on both sides matters.
+  for (const side of [backward, forward] as const) {
+    if (containsRTL(textPointAt(view, pos, side)?.text ?? "")) {
+      throwRTL(direction);
+    }
+  }
+
   const point = textPointAt(view, pos, direction);
   if (point === null) {
     return pos + direction;
-  }
-
-  if (containsRTL(point.text)) {
-    throwRTL(direction);
   }
   const boundary = graphemeBoundary(point.text, pos - point.start, direction);
   return boundary === null ? pos + direction : point.start + boundary;

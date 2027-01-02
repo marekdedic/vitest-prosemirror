@@ -151,16 +151,23 @@ describe("selection extension", () => {
     expect(testEditor).toHaveSelection(pos);
   });
 
-  test("should still reject right-to-left motion at a document edge", () => {
-    const testEditor = renderProseMirror(
-      textSchema.node("doc", null, [textSchema.text("אבג")]),
-    );
-    testEditor.setSelection(0);
+  test.each([
+    { key: "{Shift-ArrowLeft}", pos: 0 },
+    { key: "{ArrowRight}", pos: 3 },
+    { key: "{Shift-ArrowRight}", pos: 3 },
+  ])(
+    "should still reject right-to-left motion with $key at a document edge",
+    ({ key, pos }) => {
+      const testEditor = renderProseMirror(
+        textSchema.node("doc", null, [textSchema.text("אבג")]),
+      );
+      testEditor.setSelection(pos);
 
-    expect(() => {
-      testEditor.type("{Shift-ArrowLeft}");
-    }).toThrow("right-to-left");
-  });
+      expect(() => {
+        testEditor.type(key);
+      }).toThrow("right-to-left");
+    },
+  );
 
   test("should throw for word motion and word extension", () => {
     const testEditor = renderProseMirror(doc(p("Hello")));
