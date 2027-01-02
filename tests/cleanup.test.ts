@@ -91,6 +91,62 @@ describe("destroy", () => {
     }).not.toThrow();
   });
 
+  test("should clear the DOM selection inside the editor", () => {
+    const testEditor = renderProseMirror(makeDoc());
+    testEditor.setSelection(2);
+    testEditor.focus();
+
+    expect(document.getSelection()?.rangeCount).toBe(1);
+
+    testEditor.destroy();
+
+    expect(document.getSelection()?.rangeCount).toBe(0);
+  });
+
+  test("should clear the DOM selection in a node removed from the editor", () => {
+    const testEditor = renderProseMirror(doc(p("ab"), p("cd")));
+    testEditor.setSelection(6);
+    testEditor.focus();
+    testEditor
+      .element("p:last-child")
+      .closest<HTMLElement>(".ProseMirror")
+      ?.blur();
+    testEditor.command((state, dispatch) => {
+      dispatch?.(state.tr.delete(4, 8));
+      return true;
+    });
+
+    testEditor.destroy();
+
+    expect(document.getSelection()?.rangeCount).toBe(0);
+  });
+
+  test("should clear the DOM selection when the editor was already removed from the document", () => {
+    const testEditor = renderProseMirror(makeDoc());
+    testEditor.setSelection(2);
+    testEditor.focus();
+    document.body.innerHTML = "";
+
+    testEditor.destroy();
+
+    expect(document.getSelection()?.rangeCount).toBe(0);
+  });
+
+  test("should keep the DOM selection of another editor", () => {
+    const first = renderProseMirror(makeDoc());
+    const second = renderProseMirror(makeDoc());
+    second.setSelection(2);
+    second.focus();
+
+    const anchorNode = document.getSelection()?.anchorNode;
+
+    first.destroy();
+
+    expect(document.getSelection()?.rangeCount).toBe(1);
+    expect(document.getSelection()?.anchorNode).toBe(anchorNode);
+    expect(second.element("p").contains(anchorNode ?? null)).toBe(true);
+  });
+
   test("should make getters throw after destruction", () => {
     const testEditor = renderProseMirror(makeDoc());
     testEditor.destroy();
