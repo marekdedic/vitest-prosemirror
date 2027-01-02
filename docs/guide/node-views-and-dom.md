@@ -161,6 +161,11 @@ In a browser, keyboard input and clipboard events would go to that input, so `ty
 To act on the document, call `blur()` on the element first. `dragTo()` and `drop()`
 don't throw, as they are mouse actions; they move the focus to the editor.
 
+If a key handler moves the focus out of the editor, for example to a link dialog's
+input, the rest of that key's events go to the newly focused element, as in a browser.
+`type()` throws if there is more input after that, as it would no longer reach the
+document. End the `type()` call at the key that moves the focus.
+
 To take the focus away from the editor, focus another element, or call `blur()` on
 `document.activeElement`.
 
