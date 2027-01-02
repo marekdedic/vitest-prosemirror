@@ -49,6 +49,28 @@ test("Keyboard input chord keys with special characters", () => {
   ]);
 });
 
+test("Keyboard input line breaks and tabs", () => {
+  expect(tokenizeKeyboardInput("a\nb")).toStrictEqual(["a", "Enter", "b"]);
+  expect(tokenizeKeyboardInput("a\r\nb")).toStrictEqual(["a", "Enter", "b"]);
+  expect(tokenizeKeyboardInput("a\rb")).toStrictEqual(["a", "Enter", "b"]);
+  expect(tokenizeKeyboardInput("\n\r\n")).toStrictEqual(["Enter", "Enter"]);
+  expect(tokenizeKeyboardInput("a\tb")).toStrictEqual(["a", "Tab", "b"]);
+});
+
+test.each([
+  ["\0", "U+0000"],
+  ["\b", "U+0008"],
+  ["\u001B", "U+001B"],
+  ["\u007F", "U+007F"],
+  ["\u0085", "U+0085"],
+  ["{\n}", "U+000A"],
+  ["{Mod-\t}", "U+0009"],
+])("Keyboard input control character in %j", (input, codePoint) => {
+  expect(() => tokenizeKeyboardInput(input)).toThrow(
+    `Cannot simulate typing the control character ${codePoint}`,
+  );
+});
+
 test("Keyboard input unterminated group", () => {
   expect(() => tokenizeKeyboardInput("{Enter")).toThrow(
     "Unterminated group in keyboard input",

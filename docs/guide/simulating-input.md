@@ -46,6 +46,10 @@ text with no separator:
 editor.type("first line{Enter}second line");
 ```
 
+A line break in the text (`\n`, `\r\n` or `\r`) presses `Enter`, and a tab character
+presses `Tab`, just like `{Enter}` and `{Tab}`. No key types any other control
+character, so those throw.
+
 To type a literal delimiter, double the opener — a pair of `{` yields one `{`, and
 a pair of `[` yields one `[`:
 
