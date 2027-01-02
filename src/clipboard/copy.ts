@@ -1,8 +1,7 @@
 import type { EditorView } from "prosemirror-view";
 
-import { elementAt } from "../domPosition";
-import { ClipboardEventMock } from "./ClipboardEventMock";
 import { DataTransferMock } from "./DataTransferMock";
+import { dispatchClipboardEvent } from "./dispatchClipboardEvent";
 
 export interface Clipboard {
   html: string;
@@ -11,13 +10,7 @@ export interface Clipboard {
 
 const dispatch = (view: EditorView, type: "copy" | "cut"): Clipboard => {
   const data = new DataTransferMock();
-  // Browsers fire the event where the selection starts, so that node views'
-  // `stopEvent` gets it. ProseMirror also puts the DOM selection on side -1.
-  const notPrevented = elementAt(
-    view,
-    view.state.selection.from,
-    -1,
-  ).dispatchEvent(new ClipboardEventMock(type, data));
+  const notPrevented = dispatchClipboardEvent(view, type, data);
   // Browsers discard what a handler wrote unless it prevents the default.
   if (notPrevented) {
     return { html: "", text: "" };
