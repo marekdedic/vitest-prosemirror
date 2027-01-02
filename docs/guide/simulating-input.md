@@ -105,6 +105,10 @@ Horizontal motion steps by a whole **grapheme cluster**, not a UTF-16 code unit 
 so one press moves past an entire emoji, a base character plus its combining
 marks, or a ZWJ sequence, just as a real caret does.
 
+`Delete` removes a whole grapheme cluster too. `Backspace` follows Chromium: it
+removes a whole emoji, or a character together with its variation selector, but
+otherwise only the last code point, such as a combining mark.
+
 So `{Enter}` only splits a paragraph if a keymap binds `Enter` (for example
 `baseKeymap`). With no such binding, ProseMirror itself stops the browser from
 acting on the key in an editable editor, so nothing happens. The same goes for
