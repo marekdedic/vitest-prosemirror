@@ -1,4 +1,4 @@
-import type { EditorView } from "prosemirror-view";
+import type { EditorView, NodeView } from "prosemirror-view";
 
 import { Plugin } from "prosemirror-state";
 import { describe, expect, test, vi } from "vitest";
@@ -153,5 +153,52 @@ describe("paste", () => {
     testEditor.paste("hi");
 
     expect(metas).toContain("paste");
+  });
+
+  test("should dispatch the event where the selection starts", () => {
+    const targets: Array<EventTarget | null> = [];
+    const testEditor = renderProseMirror(doc(p("hello ", strong("world"))), {
+      editorProps: {
+        handleDOMEvents: {
+          paste: (_: EditorView, event: ClipboardEvent): boolean => {
+            targets.push(event.target);
+            return true;
+          },
+        },
+      },
+    });
+    testEditor.setSelection({ anchor: 9, head: 8 });
+    testEditor.paste("x");
+    testEditor.setSelection({ anchor: 2, head: 9 });
+    testEditor.paste("x");
+
+    expect(targets).toStrictEqual([
+      testEditor.element("strong"),
+      testEditor.element("p"),
+    ]);
+  });
+
+  test("should let a node view stop the event", () => {
+    const stopEvent = vi.fn<(event: Event) => boolean>(
+      (event) => event.type === "paste",
+    );
+    const testEditor = renderProseMirror(doc(p("hello")), {
+      editorProps: {
+        nodeViews: {
+          paragraph: (): NodeView => {
+            const dom = document.createElement("p");
+            return { contentDOM: dom, dom, stopEvent };
+          },
+        },
+      },
+    });
+    testEditor.setSelection({ anchor: 1, head: 6 });
+
+    testEditor.paste("x");
+
+    expect(stopEvent).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "paste" }),
+    );
+    expect(testEditor.doc).toEqualProseMirrorNode(doc(p("hello")));
   });
 });

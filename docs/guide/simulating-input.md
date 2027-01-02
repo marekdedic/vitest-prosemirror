@@ -298,6 +298,9 @@ Two fields of the object form are worth knowing:
 editor.paste({ files: [new File([bytes], "cat.png", { type: "image/png" })] });
 ```
 
+If a node view's `stopEvent` stops the event, a browser would insert the content
+itself. That isn't simulated, so nothing is pasted then.
+
 ### Copying
 
 `copy` dispatches a real `copy` event and returns what was written to the

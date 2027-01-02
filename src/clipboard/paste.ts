@@ -2,8 +2,8 @@ import type { Node as ProseMirrorNode } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 
 import { keyIdentity } from "../typing/keyIdentity";
-import { ClipboardEventMock } from "./ClipboardEventMock";
 import { createDataTransfer, type TransferContent } from "./createDataTransfer";
+import { dispatchClipboardEvent } from "./dispatchClipboardEvent";
 
 export interface PasteContent extends TransferContent {
   plainText?: boolean;
@@ -28,7 +28,7 @@ const dispatchShift = (view: EditorView, type: "keydown" | "keyup"): void => {
   );
 };
 
-// Dispatches a real paste event through view.dom, exercising the full browser path.
+// Dispatches a real paste event, exercising the full browser path.
 export const paste = (view: EditorView, content: PasteInput): void => {
   const plainText =
     typeof content === "object" && "plainText" in content && content.plainText;
@@ -38,7 +38,7 @@ export const paste = (view: EditorView, content: PasteInput): void => {
     dispatchShift(view, "keydown");
   }
 
-  view.dom.dispatchEvent(new ClipboardEventMock("paste", data));
+  dispatchClipboardEvent(view, "paste", data);
 
   if (plainText) {
     dispatchShift(view, "keyup");
