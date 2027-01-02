@@ -21,6 +21,8 @@ describe("typing in a read-only editor", () => {
     { keys: "{Backspace}", name: "Backspace", selection: 3 },
     { keys: "{Delete}", name: "Delete", selection: 3 },
     { keys: "{Mod-Backspace}", name: "Mod-Backspace", selection: 3 },
+    { keys: "{Enter}", name: "Enter", selection: 3 },
+    { keys: "{Shift-Enter}", name: "Shift-Enter", selection: 3 },
     { keys: "{ArrowLeft}", name: "ArrowLeft", selection: 3 },
     { keys: "{ArrowRight}", name: "ArrowRight", selection: 3 },
     {
