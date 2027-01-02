@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { renderProseMirror } from "../../src/index";
-import { doc, em, p } from "../builders";
+import { doc, em, p, strong } from "../builders";
 
 describe("bidi caret motion", () => {
   test("should throw for ArrowLeft in right-to-left text", () => {
@@ -37,6 +37,39 @@ describe("bidi caret motion", () => {
 
     expect(() => {
       testEditor.type("{ArrowRight}");
+    }).toThrow("right-to-left");
+  });
+
+  test.each([
+    { document: doc(p("אבג<caret>")), name: "a document" },
+    { document: doc(p("אבג<caret>"), p("cd")), name: "a paragraph" },
+    { document: doc(p("אבג<caret>", strong("ab"))), name: "a text node" },
+  ])(
+    "should throw at the end of right-to-left text ending $name",
+    ({ document }) => {
+      expect.hasAssertions();
+
+      const testEditor = renderProseMirror(document);
+
+      for (const key of ["ArrowLeft", "ArrowRight"]) {
+        for (const token of [`{${key}}`, `{Shift-${key}}`]) {
+          testEditor.setSelection("caret");
+
+          expect(() => {
+            testEditor.type(token);
+          }).toThrow(`Cannot simulate the "${key}" key in right-to-left text.`);
+          expect(testEditor).toHaveSelection("caret");
+        }
+      }
+    },
+  );
+
+  test("should throw for ArrowLeft at the start of right-to-left text", () => {
+    const testEditor = renderProseMirror(doc(p("ab<caret>", strong("אבג"))));
+    testEditor.setSelection("caret");
+
+    expect(() => {
+      testEditor.type("{ArrowLeft}");
     }).toThrow("right-to-left");
   });
 
