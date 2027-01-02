@@ -41,6 +41,7 @@
     "build": "vite build",
     "check": "FORCE_COLOR=1 run-p -c --aggregate-output check:*",
     "check:js-compat": "es-check es2023 --module --checkFeatures 'dist/**/*.js'",
+    "check:types": "tsc --project typecheck",
     "clean": "rimraf dist/*",
     "docs:build": "vitepress build docs",
     "docs:dev": "vitepress dev docs",

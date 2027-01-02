@@ -18,6 +18,8 @@ export default defineConfig(
     "docs/.vitepress/cache/",
     "docs/.vitepress/dist/",
     "package-lock.json",
+    // Imports the built package, which doesn't exist when linting
+    "typecheck/*.ts",
   ]),
   packageJson.configs.recommended,
   {

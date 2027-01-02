@@ -6,6 +6,7 @@ This file provides guidance to coding agents when working with code in this repo
 
 - `npm run build` — Vite library build into `dist/` (cleans first). `npm start` is the same with `--watch`.
 - `npm run lint` — runs `lint:eslint` (ESLint, incl. Prettier, package.json and Markdown linting) and the `lint:ts` group — `lint:ts:typecheck` (`tsc --noEmit`) and `lint:ts:attw` (`attw --pack`, validates the published type entrypoint) — in parallel.
+- `npm run check` — checks the built `dist/`, so run `npm run build` first: `check:js-compat` (es-check) and `check:types`, which type-checks `typecheck/consumer.ts` against the built package without `skipLibCheck`. CI runs the latter against every supported Vitest major, as the matcher augmentation in `src/matchers.d.ts` has to fit all of them.
 - `npm test` — single-pass run with V8 coverage (what CI runs). Codecov requires ≥90% patch coverage, so new code needs tests. `tests/consoleGuard.ts` (a tests-only setup file) fails any test that calls `console.warn`/`console.error`, so ProseMirror warnings surface as failures; a test that expects one asserts it and then calls `mockClear()` on the spy. Single file: `npx vitest run tests/typing/type.test.ts`; single case: `npx vitest run -t "name of test"`. `npm run test-watch` — Vitest in watch mode for the dev loop.
 
 There is no separate typecheck script; type errors surface via ESLint (typed linting) and the build's `unplugin-dts` step.
