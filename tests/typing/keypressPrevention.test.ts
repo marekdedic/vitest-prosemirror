@@ -30,6 +30,22 @@ describe("a prevented keypress", () => {
     expect(editor.doc).toEqualProseMirrorNode(doc(p("axb")));
   });
 
+  const initialDoc = doc(p("a<from>", img({ src: "image.png" })), p("c<to>d"));
+
+  test.each([
+    { name: "the whole document", selection: "all" as const },
+    { name: "a selected node", selection: NodeSelection.create(initialDoc, 2) },
+    { name: "two paragraphs", selection: { anchor: "from", head: "to" } },
+  ])("rejects a character above U+FFFF over $name", ({ selection }) => {
+    const editor = renderProseMirror(initialDoc);
+    editor.setSelection(selection);
+
+    expect(() => {
+      editor.type("😀");
+    }).toThrow("above U+FFFF");
+    expect(editor.doc).toEqualProseMirrorNode(initialDoc);
+  });
+
   test("types nothing when handleKeyPress handles it", () => {
     const editor = renderProseMirror(doc(p("ab")), {
       editorProps: { handleKeyPress: (_view, event) => event.key === "x" },

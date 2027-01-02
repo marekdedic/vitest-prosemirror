@@ -302,6 +302,9 @@ const characterKeys = new Map<string, KeyIdentity>(
   }),
 );
 
+export const singleCodePoint = (key: string): number | undefined =>
+  /^.$/su.test(key) ? key.codePointAt(0) : undefined;
+
 export function keyIdentity(key: string): KeyIdentity {
   const namedKeyCode = namedKeys.get(key);
   if (namedKeyCode !== undefined) {
@@ -343,7 +346,7 @@ export function keyIdentity(key: string): KeyIdentity {
 
   // Characters outside the tables have an unknown physical key, but still produce themselves.
   return {
-    charCode: key.length === 1 ? key.charCodeAt(0) : noCharacter,
+    charCode: singleCodePoint(key) ?? noCharacter,
     code: "",
     key,
     keyCode: 0,

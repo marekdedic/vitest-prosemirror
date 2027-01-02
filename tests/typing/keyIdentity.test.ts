@@ -229,6 +229,13 @@ test("Key identity of shifted characters matches the unshifted physical key", ()
 });
 
 test("Key identity of unknown keys", () => {
+  expect(keyIdentity("😀")).toStrictEqual({
+    charCode: 128512,
+    code: "",
+    key: "😀",
+    keyCode: 0,
+    location: 0,
+  });
   expect(keyIdentity("Nonsense")).toStrictEqual({
     charCode: 0,
     code: "",
