@@ -166,6 +166,10 @@ input, the rest of that key's events go to the newly focused element, as in a br
 `type()` throws if there is more input after that, as it would no longer reach the
 document. End the `type()` call at the key that moves the focus.
 
+The same goes for a handler that destroys the editor, for example by closing the dialog
+it is in: that key finishes without an error, but `type()` throws if there is another key
+after it.
+
 To take the focus away from the editor, focus another element, or call `blur()` on
 `document.activeElement`.
 

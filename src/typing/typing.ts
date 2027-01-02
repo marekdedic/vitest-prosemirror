@@ -49,11 +49,14 @@ const isLetter = (key: string): boolean => /^[a-z]$/iu.test(key);
 
 export function type(view: EditorView, text: string): void {
   const { ownerDocument } = view.dom;
+  // A function, as TypeScript would assume that the property can't change between checks.
+  const isDestroyed = (): boolean => view.isDestroyed;
   // A read-only editor may never have had the focus; its keys always go to the editor.
   const startedFocused = ownerDocument.activeElement === view.dom;
   const focusedElsewhere = (): Element | null => {
     const { activeElement } = ownerDocument;
-    return startedFocused && activeElement !== view.dom
+    // ProseMirror can't handle events once the editor is destroyed.
+    return (startedFocused || isDestroyed()) && activeElement !== view.dom
       ? (activeElement ?? ownerDocument.body)
       : null;
   };
@@ -76,6 +79,11 @@ export function type(view: EditorView, text: string): void {
   };
 
   for (const token of tokenizeKeyboardInput(text)) {
+    if (isDestroyed()) {
+      throw new Error(
+        `type: the editor was destroyed while typing, so "${token}" can't be typed into it. End the type() call at the key that destroys the editor.`,
+      );
+    }
     assertStillFocused(token);
     const { key, modifiers } = parseKeyChord(token);
     const character =
@@ -102,7 +110,7 @@ export function type(view: EditorView, text: string): void {
     dispatchKeyEvent(keydownEvent);
 
     // A cancelled keydown suppresses the keypress and the typing, but not the keyup.
-    if (!keydownEvent.defaultPrevented) {
+    if (!keydownEvent.defaultPrevented && !isDestroyed()) {
       const action = keyAction(view, character, modifiers);
       // The newly focused element may still cancel the keypress, so "type" checks after it.
       if (action.type !== "ignore" && action.type !== "type") {
@@ -141,7 +149,7 @@ export function type(view: EditorView, text: string): void {
         dispatchKeyEvent(keypressEvent);
         // ProseMirror inserts the text itself and cancels the keypress for a selection that
         // isn't a TextSelection within one parent.
-        if (!keypressEvent.defaultPrevented) {
+        if (!keypressEvent.defaultPrevented && !isDestroyed()) {
           assertStillFocused(token);
           typeCharacter(view, action.character);
         }
