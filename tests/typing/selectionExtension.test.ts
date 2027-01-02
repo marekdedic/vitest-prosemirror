@@ -1,7 +1,13 @@
+import { Schema } from "prosemirror-model";
+import { NodeSelection } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 
 import { renderProseMirror } from "../../src/index";
 import { blockquote, doc, hr, p } from "../builders";
+
+const textSchema = new Schema({
+  nodes: { doc: { content: "text*" }, text: {} },
+});
 
 describe("selection extension", () => {
   test("should extend the selection forward from a caret", () => {
@@ -108,6 +114,52 @@ describe("selection extension", () => {
     testEditor.type("{Shift-ArrowLeft}");
 
     expect(testEditor).toHaveSelection({ anchor: "b", head: "a" });
+  });
+
+  test("should keep an all selection at the end of the document", () => {
+    const testEditor = renderProseMirror(doc(p("ab"), p("cd")));
+
+    testEditor.setSelection("all");
+    testEditor.type("{Shift-ArrowRight}");
+
+    expect(testEditor).toHaveSelection("all");
+  });
+
+  test("should keep a node selection on the last block", () => {
+    const testEditor = renderProseMirror(doc(p("ab"), hr()));
+    const selection = NodeSelection.create(testEditor.doc, 4);
+
+    testEditor.setSelection(selection);
+    testEditor.type("{Shift-ArrowRight}");
+
+    expect(testEditor).toHaveSelection(selection);
+  });
+
+  test.each([
+    { key: "{ArrowLeft}", pos: 0 },
+    { key: "{Shift-ArrowLeft}", pos: 0 },
+    { key: "{ArrowRight}", pos: 2 },
+    { key: "{Shift-ArrowRight}", pos: 2 },
+  ])("should stop $key at the edge of a textblock document", ({ key, pos }) => {
+    const testEditor = renderProseMirror(
+      textSchema.node("doc", null, [textSchema.text("ab")]),
+    );
+
+    testEditor.setSelection(pos);
+    testEditor.type(key);
+
+    expect(testEditor).toHaveSelection(pos);
+  });
+
+  test("should still reject right-to-left motion at a document edge", () => {
+    const testEditor = renderProseMirror(
+      textSchema.node("doc", null, [textSchema.text("אבג")]),
+    );
+    testEditor.setSelection(0);
+
+    expect(() => {
+      testEditor.type("{Shift-ArrowLeft}");
+    }).toThrow("right-to-left");
   });
 
   test("should throw for word motion and word extension", () => {
