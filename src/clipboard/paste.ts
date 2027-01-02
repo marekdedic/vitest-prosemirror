@@ -1,6 +1,7 @@
 import type { Node as ProseMirrorNode } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 
+import { assertNotDestroyed } from "../assertNotDestroyed";
 import { keyIdentity } from "../typing/keyIdentity";
 import { createDataTransfer, type TransferContent } from "./createDataTransfer";
 import { dispatchClipboardEvent } from "./dispatchClipboardEvent";
@@ -36,6 +37,7 @@ export const paste = (view: EditorView, content: PasteInput): void => {
 
   if (plainText) {
     dispatchShift(view, "keydown");
+    assertNotDestroyed(view, "paste");
   }
 
   dispatchClipboardEvent(view, "paste", data);

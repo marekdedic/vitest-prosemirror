@@ -114,7 +114,8 @@ const clickAt = (
   let prevented = false;
   withPosAtCoords(
     view,
-    () => clickedAt(view, at),
+    // ProseMirror still asks after a mousedown handler destroyed the editor.
+    () => (view.isDestroyed ? null : clickedAt(view, at)),
     () => {
       prevented = dispatchClicks(
         count,

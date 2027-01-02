@@ -2,6 +2,7 @@ import type { EditorView } from "prosemirror-view";
 
 import { NodeSelection } from "prosemirror-state";
 
+import { assertNotDestroyed } from "../assertNotDestroyed";
 import { DataTransferMock } from "../clipboard/DataTransferMock";
 import { element } from "../domInteraction";
 import { elementAt, isElement } from "../domPosition";
@@ -112,6 +113,7 @@ export const dragTo = (
     if (start.defaultPrevented) {
       return;
     }
+    assertNotDestroyed(view, "dragTo");
     if (dragged !== undefined && fellBackToSelection(view)) {
       throw notDraggable();
     }
