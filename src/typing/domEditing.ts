@@ -31,6 +31,12 @@ export function moveCaret(
   extend: boolean,
 ): void {
   const { doc, selection } = view.state;
+  // Without a caret, browsers can still extend an existing selection. Firefox also extends an
+  // empty one, unlike Chromium and WebKit.
+  if (!view.editable && (!extend || selection.empty)) {
+    return;
+  }
+
   let pos: number;
   if (extend || selection.empty) {
     pos = graphemeStep(view, selection.head, direction);
