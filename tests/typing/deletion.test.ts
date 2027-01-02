@@ -224,6 +224,64 @@ describe("deletion", () => {
     expect(testEditor.doc).toEqualProseMirrorNode(expected);
   });
 
+  test.each([
+    {
+      expected: doc(p("a")),
+      initial: doc(p("a😀<cursor>")),
+      keys: "{Backspace}",
+      name: "an emoji before the cursor",
+    },
+    {
+      expected: doc(p("a")),
+      initial: doc(p("<cursor>😀a")),
+      keys: "{Delete}",
+      name: "an emoji after the cursor",
+    },
+    {
+      expected: doc(p("😀")),
+      initial: doc(p("😀😀<cursor>")),
+      keys: "{Backspace}",
+      name: "one of two identical emoji",
+    },
+    {
+      expected: doc(p("a", "b")),
+      initial: doc(p("a", strong("😀<cursor>"), "b")),
+      keys: "{Backspace}",
+      name: "a marked emoji before the cursor",
+    },
+    {
+      expected: doc(p("a", "b")),
+      initial: doc(p("a<cursor>", strong("😀"), "b")),
+      keys: "{Delete}",
+      name: "a marked emoji after the cursor",
+    },
+    {
+      expected: doc(p("e")),
+      initial: doc(p("e\u0301<cursor>")),
+      keys: "{Backspace}",
+      name: "only the combining mark before the cursor",
+    },
+    {
+      expected: doc(p("a")),
+      initial: doc(p("<cursor>e\u0301a")),
+      keys: "{Delete}",
+      name: "a letter with its combining mark after the cursor",
+    },
+    {
+      expected: doc(p("א")),
+      initial: doc(p("אב<cursor>")),
+      keys: "{Backspace}",
+      name: "a right-to-left character",
+    },
+  ])("should delete $name", ({ expected, initial, keys }) => {
+    const testEditor = renderProseMirror(initial);
+
+    testEditor.setSelection("cursor");
+    testEditor.type(keys);
+
+    expect(testEditor.doc).toEqualProseMirrorNode(expected);
+  });
+
   test("should throw for an unhandled selection spanning several DOM nodes", () => {
     const initialDoc = doc(p(strong("a<selStart>b"), "c<selEnd>d"));
 

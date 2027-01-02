@@ -4,7 +4,7 @@ import { Selection, TextSelection } from "prosemirror-state";
 
 import { containsRTL } from "./direction";
 import { characterDataAt } from "./dom";
-import { graphemeBoundary } from "./grapheme";
+import { backspaceBoundary, graphemeBoundary } from "./grapheme";
 
 export const backward = -1;
 export const forward = 1;
@@ -15,14 +15,14 @@ export function deleteText(view: EditorView, direction: -1 | 1): void {
   }
 
   const { selection } = view.state;
-  const from =
-    selection.empty && direction === backward
-      ? selection.from - 1
-      : selection.from;
-  const to =
-    selection.empty && direction === forward ? selection.to + 1 : selection.to;
+  if (!selection.empty) {
+    replaceText(view, selection.from, selection.to, "");
+    return;
+  }
 
-  replaceText(view, from, to, "");
+  const pos = selection.from;
+  const target = deletionStep(view, pos, direction);
+  replaceText(view, Math.min(pos, target), Math.max(pos, target), "");
 }
 
 export function moveCaret(
@@ -89,6 +89,22 @@ export function typeCharacter(view: EditorView, character: string): void {
   flushDOMChanges(view);
 }
 
+function deletionStep(
+  view: EditorView,
+  pos: number,
+  direction: -1 | 1,
+): number {
+  const point = textPointAt(view, pos, direction);
+  if (point === null) {
+    return pos + direction;
+  }
+  const boundary =
+    direction === backward
+      ? backspaceBoundary(point.text, pos - point.start)
+      : graphemeBoundary(point.text, pos - point.start, forward);
+  return boundary === null ? pos + direction : point.start + boundary;
+}
+
 // The DOM edit has already queued a real mutation record on ProseMirror's observer.
 // flush() drains it via takeRecords(), so ProseMirror reads the change synchronously
 // and the observer's asynchronous delivery never sees it a second time.
@@ -109,22 +125,16 @@ function graphemeStep(
   pos: number,
   direction: -1 | 1,
 ): number {
-  const dom = view.domAtPos(pos, direction);
-  const point = characterDataAt(dom.node, dom.offset);
+  const point = textPointAt(view, pos, direction);
   if (point === null) {
     return pos + direction;
   }
 
-  if (containsRTL(point.target.data)) {
+  if (containsRTL(point.text)) {
     throwRTL(direction);
   }
-  const nodeStart = view.posAtDOM(point.target, 0);
-  const boundary = graphemeBoundary(
-    point.target.data,
-    pos - nodeStart,
-    direction,
-  );
-  return boundary === null ? pos + direction : nodeStart + boundary;
+  const boundary = graphemeBoundary(point.text, pos - point.start, direction);
+  return boundary === null ? pos + direction : point.start + boundary;
 }
 
 // Writing to a text node doesn't move the caret after the edit, as a browser would when
@@ -160,6 +170,19 @@ function replaceText(
     target.data.slice(0, fromOffset) + text + target.data.slice(toOffset);
   placeDOMCaret(view, target, fromOffset + text.length);
   flushDOMChanges(view);
+}
+
+// The text node on the given side of a position, and the position where it starts.
+function textPointAt(
+  view: EditorView,
+  pos: number,
+  direction: -1 | 1,
+): { start: number; text: string } | null {
+  const { node, offset } = view.domAtPos(pos, direction);
+  const target = characterDataAt(node, offset)?.target;
+  return target === undefined
+    ? null
+    : { start: view.posAtDOM(target, 0), text: target.data };
 }
 
 function textRange(
