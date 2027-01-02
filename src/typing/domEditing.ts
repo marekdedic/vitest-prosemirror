@@ -31,8 +31,21 @@ export function moveCaret(
   extend: boolean,
 ): void {
   const { doc, selection } = view.state;
+  let pos: number;
+  if (extend || selection.empty) {
+    pos = graphemeStep(view, selection.head, direction);
+    if (pos < 0 || pos > doc.content.size) {
+      return;
+    }
+  } else {
+    if (containsRTL(doc.textBetween(selection.from, selection.to))) {
+      throwRTL(direction);
+    }
+    pos = direction === backward ? selection.from : selection.to;
+  }
+
   if (extend) {
-    const $pos = doc.resolve(graphemeStep(view, selection.head, direction));
+    const $pos = doc.resolve(pos);
     // For a position between textblocks, TextSelection.between searches back towards the
     // anchor, which would undo the step.
     const $head = Selection.findFrom($pos, direction, true)?.$head ?? $pos;
@@ -42,12 +55,6 @@ export function moveCaret(
       ),
     );
     return;
-  }
-  let pos = direction === backward ? selection.from : selection.to;
-  if (selection.empty) {
-    pos = graphemeStep(view, pos, direction);
-  } else if (containsRTL(doc.textBetween(selection.from, selection.to))) {
-    throwRTL(direction);
   }
   view.dispatch(
     view.state.tr.setSelection(Selection.near(doc.resolve(pos), direction)),
